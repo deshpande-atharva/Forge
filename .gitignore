@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data & artifacts (tracked by DVC)
+data/
+*.parquet
+*.arrow
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# DVC
+/dvc.lock
+
+# Results are committed but large artifacts are not
+!results/.gitkeep
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Cache
+.cache/
+
+# Node
+node_modules/
+.next/
+
+# Docker
+*.log
+
+# MinIO data
+minio_data/
+
+# Model weights
+models/

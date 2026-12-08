@@ -1,0 +1,161 @@
+version: "3.9"
+
+# Forge Docker Compose - split into profiles to conserve laptop resources.
+# Usage: docker compose --profile core up -d
+#        docker compose --profile ml up -d
+
+services:
+  # ── Core profile ──────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    profiles: [core, ml, platform, security]
+    environment:
+      POSTGRES_DB: forge
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: forge_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forge"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    profiles: [core, platform]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── ML profile ────────────────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    profiles: [ml, platform]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: forge
+      MINIO_ROOT_PASSWORD: forge_dev_key
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.19.0
+    profiles: [ml]
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql://forge:forge_dev@postgres:5432/forge
+      MLFLOW_DEFAULT_ARTIFACT_ROOT: s3://mlflow
+      AWS_ACCESS_KEY_ID: forge
+      AWS_SECRET_ACCESS_KEY: forge_dev_key
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      mlflow server
+        --host 0.0.0.0
+        --port 5000
+        --backend-store-uri postgresql://forge:forge_dev@postgres:5432/forge
+        --default-artifact-root s3://mlflow
+
+  # ── Streaming profile ────────────────────────────────────
+  redpanda:
+    image: redpandadata/redpanda:v24.3.1
+    profiles: [streaming, platform]
+    command:
+      - redpanda
+      - start
+      - --smp 1
+      - --memory 512M
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+      - "8081:8081"
+
+  # ── Platform profile (adds ClickHouse) ───────────────────
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.11
+    profiles: [platform]
+    ports:
+      - "8123:8123"
+      - "9009:9009"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+
+  # ── Security profile ─────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: [security]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: forge
+      KC_DB_USERNAME: forge
+      KC_DB_PASSWORD: forge_dev
+    command: start-dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  vault:
+    image: hashicorp/vault:1.18
+    profiles: [security]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: forge-dev-token
+      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+    ports:
+      - "8200:8200"
+    cap_add:
+      - IPC_LOCK
+
+  # ── Observability profile ────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: [observability]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: [observability]
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: forge
+
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: [observability]
+    ports:
+      - "3100:3100"
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    profiles: [observability]
+    ports:
+      - "3200:3200"
+      - "4317:4317"
+
+volumes:
+  pgdata:
+  minio_data:
+  clickhouse_data:

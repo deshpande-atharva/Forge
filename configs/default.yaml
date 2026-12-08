@@ -1,0 +1,29 @@
+# Forge default configuration
+seed:
+  global_seed: 42
+
+model:
+  name: "HuggingFaceTB/SmolLM2-135M-Instruct"
+  revision: "main"
+  license: "Apache-2.0"
+  dtype: "float32"
+
+training:
+  learning_rate: 5.0e-5
+  batch_size: 4
+  max_steps: 100
+  warmup_steps: 10
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  gradient_accumulation_steps: 4
+  max_seq_length: 512
+  weight_decay: 0.01
+
+data:
+  data_dir: "data"
+  output_dir: "results"
+  cache_dir: ".cache"
+
+device: "cpu"
+log_level: "INFO"

@@ -1,0 +1,55 @@
+# FORGE Status
+
+Last updated: 2026-12-08
+
+## Track A: ML
+
+| Step | Component | Status | Test Command | Notes |
+|------|-----------|--------|-------------|-------|
+| A0 | Foundation (uv, ruff, mypy, pytest, config, seeding, metadata) | DONE | `make ci` | 12 tests pass |
+| A0 | Pre-commit hooks | DONE | `uv run pre-commit run --all-files` | ruff, mypy, trailing whitespace |
+| A0 | GitHub Actions CI | DONE | `.github/workflows/ci.yml` | lint → typecheck → test |
+| A0 | Docker Compose profiles | DONE | `docker compose config --profiles` | core, ml, platform, streaming, security, observability |
+| A0 | Makefile | DONE | `make help` | install, dev, lint, typecheck, test, up, down |
+| A1 | Sandbox environments | DEFERRED | | Two FastAPI domains with OpenAPI specs |
+| A2 | Contract compiler | DEFERRED | | OpenAPI/JSON Schema diff |
+| A3 | Dataset engineering | DEFERRED | | 3k-8k train examples |
+| A4 | Evaluation harness | DEFERRED | | Executable eval with bootstrap CI |
+| A5 | LoRA SFT | DEFERRED | | TRL + PEFT on CPU |
+| A6 | Contract-change recovery | DEFERRED | | Headline experiment |
+| A7 | Registry and promotion | DEFERRED | | MLflow + gates |
+| A8 | Durable retraining workflow | DEFERRED | | Temporal |
+| A9 | Learned router | DEFERRED | | Logistic/XGBoost |
+| A10 | Failure mining | DEFERRED | | Active learning |
+| A11 | Advanced (DPO, GRPO, distillation, Triton) | DEFERRED | | |
+
+## Track B: Platform
+
+| Step | Component | Status | Test Command | Notes |
+|------|-----------|--------|-------------|-------|
+| B1 | Inference service | DEFERRED | | FastAPI + Transformers + PEFT |
+| B2 | Go gateway | DEFERRED | | chi + gRPC |
+| B3 | Control plane | DEFERRED | | Go + Postgres |
+| B4 | Frontend studio | DEFERRED | | Next.js |
+| B5 | Observability | DEFERRED | | OTel + Grafana stack |
+| B6 | Kubernetes / GitOps | DEFERRED | | kind + Helm + Argo |
+| B7 | Reliability and docs | DEFERRED | | Fault injection, load tests, MkDocs |
+
+## Technology Map Status
+
+| Tool | Status | Consumer | Notes |
+|------|--------|----------|-------|
+| Python / uv | DONE | ml/* | Pinned in pyproject.toml + uv.lock |
+| Pydantic / pydantic-settings | DONE | ml/core/config.py | Config system |
+| PyYAML | DONE | ml/core/config.py | Config loading |
+| ruff | DONE | Pre-commit + CI | Linting and formatting |
+| mypy | DONE | Pre-commit + CI | Type checking |
+| pytest | DONE | tests/unit/ | 12 tests |
+| Docker Compose | DONE | docker-compose.yml | 6 profiles defined |
+| GitHub Actions | DONE | .github/workflows/ci.yml | CPU-only CI |
+
+## Time Log
+
+| Date | Duration | Work Done |
+|------|----------|-----------|
+| 2026-12-08 | ~30min | A0: Full foundation setup |
