@@ -9,6 +9,7 @@ Provides simple baselines to compare against fine-tuned models:
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from ml.datasets.models import ToolCall, TrainingExample
 
@@ -79,9 +80,9 @@ def rule_based_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
     return [ToolCall(tool_name=best_tool["name"], arguments=args)], "tool_call"
 
 
-def _extract_args_from_request(request: str, tool: dict) -> dict:
+def _extract_args_from_request(request: str, tool: dict[str, Any]) -> dict[str, Any]:
     """Very basic argument extraction from request text."""
-    args: dict = {}
+    args: dict[str, Any] = {}
     schema = tool.get("inputSchema", {})
     properties = schema.get("properties", {})
 

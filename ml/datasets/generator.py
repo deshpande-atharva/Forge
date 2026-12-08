@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+from typing import Any
 
 from ml.datasets.models import ExampleCategory, ToolCall, TrainingExample
 from services.sandbox.mcp_tools import commerce_v1_tools, incident_v1_tools, incident_v2_tools
@@ -29,7 +30,7 @@ def _single_tool_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         # Incident v1
         {
             "domain": "incident_v1",
@@ -179,7 +180,7 @@ def _sequential_multi_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -295,7 +296,7 @@ def _parallel_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -352,7 +353,7 @@ def _missing_param_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -407,7 +408,7 @@ def _unavailable_tool_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -458,7 +459,7 @@ def _hard_negative_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -516,7 +517,7 @@ def _ambiguous_examples(rng: random.Random) -> list[TrainingExample]:
     examples = []
     tools_v1 = incident_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -562,7 +563,7 @@ def _adversarial_examples(rng: random.Random) -> list[TrainingExample]:
     tools_v1 = incident_v1_tools()
     tools_commerce = commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v1",
             "catalog": tools_v1,
@@ -614,7 +615,7 @@ def _long_catalog_examples(rng: random.Random) -> list[TrainingExample]:
     # Combine both incident and commerce tools into one large catalog
     combined = incident_v1_tools() + commerce_v1_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "mixed",
             "catalog": combined,
@@ -668,7 +669,7 @@ def _schema_evolution_examples(rng: random.Random) -> list[TrainingExample]:
     examples = []
     tools_v2 = incident_v2_tools()
 
-    templates = [
+    templates: list[dict[str, Any]] = [
         {
             "domain": "incident_v2",
             "catalog": tools_v2,

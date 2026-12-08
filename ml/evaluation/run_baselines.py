@@ -6,11 +6,12 @@ Usage: uv run python -m ml.evaluation.run_baselines
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from ml.core.config import ForgeConfig
 from ml.core.run_metadata import RunTimer, create_run_metadata
 from ml.datasets.generator import compute_dataset_hash, generate_dataset
-from ml.datasets.models import ExampleCategory
+from ml.datasets.models import ExampleCategory, TrainingExample
 from ml.datasets.splitter import split_by_template
 from ml.evaluation.baselines import first_tool_predict, random_predict, rule_based_predict
 from ml.evaluation.metrics import EvalResult, MetricSummary, compute_metrics, evaluate_example
@@ -18,8 +19,8 @@ from ml.evaluation.metrics import EvalResult, MetricSummary, compute_metrics, ev
 
 def _run_baseline(
     name: str,
-    predict_fn,
-    eval_examples: list,
+    predict_fn: Any,
+    eval_examples: list[TrainingExample],
 ) -> list[EvalResult]:
     """Run a baseline on all eval examples."""
     results = []
@@ -30,7 +31,7 @@ def _run_baseline(
     return results
 
 
-def _metrics_to_dict(metrics: list[MetricSummary]) -> dict:
+def _metrics_to_dict(metrics: list[MetricSummary]) -> dict[str, Any]:
     """Convert metrics to a serializable dict."""
     return {
         m.name: {
