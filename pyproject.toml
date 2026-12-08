@@ -47,6 +47,7 @@ packages = ["ml", "services"]
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+extend-exclude = ["outputs", "notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "SIM", "TCH", "RUF"]
