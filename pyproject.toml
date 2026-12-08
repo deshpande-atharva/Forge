@@ -8,9 +8,12 @@ authors = [
 ]
 requires-python = ">=3.11, <3.15"
 dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "pyyaml>=6.0,<7",
+    "uvicorn[standard]>=0.56.0",
 ]
 
 [project.optional-dependencies]
@@ -40,6 +43,7 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["TCH003"]
+"services/**" = ["TCH001", "TCH003", "UP042"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["forge"]

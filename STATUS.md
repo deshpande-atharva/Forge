@@ -11,7 +11,7 @@ Last updated: 2026-12-08
 | A0 | GitHub Actions CI | DONE | `.github/workflows/ci.yml` | lint → typecheck → test |
 | A0 | Docker Compose profiles | DONE | `docker compose config --profiles` | core, ml, platform, streaming, security, observability |
 | A0 | Makefile | DONE | `make help` | install, dev, lint, typecheck, test, up, down |
-| A1 | Sandbox environments | DEFERRED | | Two FastAPI domains with OpenAPI specs |
+| A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains (incident v1, v2, commerce), 36 tests, OpenAPI specs, MCP tools |
 | A2 | Contract compiler | DEFERRED | | OpenAPI/JSON Schema diff |
 | A3 | Dataset engineering | DEFERRED | | 3k-8k train examples |
 | A4 | Evaluation harness | DEFERRED | | Executable eval with bootstrap CI |
@@ -44,7 +44,9 @@ Last updated: 2026-12-08
 | PyYAML | DONE | ml/core/config.py | Config loading |
 | ruff | DONE | Pre-commit + CI | Linting and formatting |
 | mypy | DONE | Pre-commit + CI | Type checking |
-| pytest | DONE | tests/unit/ | 12 tests |
+| pytest | DONE | tests/unit/ | 48 tests |
+| FastAPI | DONE | services/sandbox/ | Sandbox domains |
+| httpx | DONE | tests (TestClient) | API testing |
 | Docker Compose | DONE | docker-compose.yml | 6 profiles defined |
 | GitHub Actions | DONE | .github/workflows/ci.yml | CPU-only CI |
 
@@ -53,3 +55,4 @@ Last updated: 2026-12-08
 | Date | Duration | Work Done |
 |------|----------|-----------|
 | 2026-12-08 | ~30min | A0: Full foundation setup |
+| 2026-12-08 | ~45min | A1: Sandbox environments |
