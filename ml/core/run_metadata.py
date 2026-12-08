@@ -49,15 +49,37 @@ def get_git_sha() -> str:
 
 
 def get_hardware_info() -> dict[str, Any]:
-    """Collect hardware info for reproducibility."""
+    """Collect hardware info for reproducibility.
+
+    Captures CPU info always, plus torch/CUDA/GPU details when available.
+    """
     import os
 
-    return {
+    info: dict[str, Any] = {
         "platform": platform.platform(),
         "processor": platform.processor(),
         "python_version": platform.python_version(),
         "cpu_count": os.cpu_count(),
     }
+
+    try:
+        import torch
+
+        info["torch_version"] = torch.__version__
+        info["cuda_available"] = torch.cuda.is_available()
+        if torch.cuda.is_available():
+            info["cuda_version"] = torch.version.cuda
+            info["gpu_name"] = torch.cuda.get_device_name(0)
+            info["gpu_count"] = torch.cuda.device_count()
+    except ImportError:
+        pass
+
+    # Detect Colab environment
+    if "COLAB_RELEASE_TAG" in os.environ or "COLAB_GPU" in os.environ:
+        info["runtime"] = "google_colab"
+        info["torch_source"] = "colab_preinstalled"
+
+    return info
 
 
 def create_run_metadata(

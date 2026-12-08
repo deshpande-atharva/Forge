@@ -33,6 +33,10 @@ dev = [
     "types-PyYAML>=6.0,<7",
 ]
 
+gpu = [
+    "forge",
+]
+
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"

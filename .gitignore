@@ -61,5 +61,6 @@ node_modules/
 # MinIO data
 minio_data/
 
-# Model weights
+# Model weights and training outputs
 models/
+outputs/
