@@ -44,6 +44,7 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["TCH003"]
 "services/**" = ["TCH001", "TCH003", "UP042"]
+"ml/**" = ["TCH003", "UP042"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["forge"]

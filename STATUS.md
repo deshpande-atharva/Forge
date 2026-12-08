@@ -12,7 +12,7 @@ Last updated: 2026-12-08
 | A0 | Docker Compose profiles | DONE | `docker compose config --profiles` | core, ml, platform, streaming, security, observability |
 | A0 | Makefile | DONE | `make help` | install, dev, lint, typecheck, test, up, down |
 | A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains (incident v1, v2, commerce), 36 tests, OpenAPI specs, MCP tools |
-| A2 | Contract compiler | DEFERRED | | OpenAPI/JSON Schema diff |
+| A2 | Contract compiler | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | Normalizer (MCP + OpenAPI), semantic differ with rename detection, 16 tests |
 | A3 | Dataset engineering | DEFERRED | | 3k-8k train examples |
 | A4 | Evaluation harness | DEFERRED | | Executable eval with bootstrap CI |
 | A5 | LoRA SFT | DEFERRED | | TRL + PEFT on CPU |
@@ -56,3 +56,4 @@ Last updated: 2026-12-08
 |------|----------|-----------|
 | 2026-12-08 | ~30min | A0: Full foundation setup |
 | 2026-12-08 | ~45min | A1: Sandbox environments |
+| 2026-12-08 | ~30min | A2: Contract compiler |
