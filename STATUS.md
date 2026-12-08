@@ -13,7 +13,7 @@ Last updated: 2026-12-08
 | A0 | Makefile | DONE | `make help` | install, dev, lint, typecheck, test, up, down |
 | A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains (incident v1, v2, commerce), 36 tests, OpenAPI specs, MCP tools |
 | A2 | Contract compiler | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | Normalizer (MCP + OpenAPI), semantic differ with rename detection, 16 tests |
-| A3 | Dataset engineering | DEFERRED | | 3k-8k train examples |
+| A3 | Dataset engineering | DONE | `uv run pytest tests/unit/test_dataset.py` | 47 seed examples (10 categories), template-based split, 15 tests. Augmentation to 3k+ deferred. |
 | A4 | Evaluation harness | DEFERRED | | Executable eval with bootstrap CI |
 | A5 | LoRA SFT | DEFERRED | | TRL + PEFT on CPU |
 | A6 | Contract-change recovery | DEFERRED | | Headline experiment |
@@ -57,3 +57,4 @@ Last updated: 2026-12-08
 | 2026-12-08 | ~30min | A0: Full foundation setup |
 | 2026-12-08 | ~45min | A1: Sandbox environments |
 | 2026-12-08 | ~30min | A2: Contract compiler |
+| 2026-12-08 | ~30min | A3: Dataset engineering |
