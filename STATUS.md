@@ -15,7 +15,7 @@ Last updated: 2026-12-08
 | A2 | Contract compiler | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | Normalizer (MCP + OpenAPI), semantic differ with rename detection, 16 tests |
 | A3 | Dataset engineering | DONE | `uv run pytest tests/unit/test_dataset.py` | 47 seed examples (10 categories), template-based split, 15 tests. Augmentation to 3k+ deferred. |
 | A4 | Evaluation harness + baselines | DONE | `uv run pytest tests/unit/test_evaluation.py` | Executor, 6 metrics with bootstrap 95% CI, 3 baselines, results in results/*.json. 19 tests. **M1 MILESTONE** |
-| A5 | LoRA SFT | DEFERRED | | TRL + PEFT on CPU |
+| A5 | LoRA SFT | PARTIAL | `uv run pytest tests/unit/test_training.py` | Formatter, training pipeline, 8 tests. Needs HF auth to download model for actual training run. |
 | A6 | Contract-change recovery | DEFERRED | | Headline experiment |
 | A7 | Registry and promotion | DEFERRED | | MLflow + gates |
 | A8 | Durable retraining workflow | DEFERRED | | Temporal |
@@ -59,3 +59,4 @@ Last updated: 2026-12-08
 | 2026-12-08 | ~30min | A2: Contract compiler |
 | 2026-12-08 | ~30min | A3: Dataset engineering |
 | 2026-12-08 | ~45min | A4: Evaluation harness + baselines (M1) |
+| 2026-12-08 | ~30min | A5: LoRA SFT pipeline (blocked on HF auth for model download) |
