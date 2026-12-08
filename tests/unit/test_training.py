@@ -32,9 +32,7 @@ class TestFormatter:
             domain="incident_v1",
             user_request="Get ticket TKT-0001",
             tool_catalog=incident_v1_tools(),
-            expected_calls=[
-                ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})
-            ],
+            expected_calls=[ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
         )
         resp = format_assistant_response(ex)
         parsed = json.loads(resp)
@@ -92,9 +90,7 @@ class TestFormatter:
             domain="incident_v1",
             user_request="Get ticket TKT-0001",
             tool_catalog=incident_v1_tools(),
-            expected_calls=[
-                ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})
-            ],
+            expected_calls=[ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
         )
         messages = example_to_messages(ex)
         assert len(messages) == 3
