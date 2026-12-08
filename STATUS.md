@@ -6,18 +6,16 @@ Last updated: 2026-12-08
 
 | Step | Component | Status | Test Command | Notes |
 |------|-----------|--------|-------------|-------|
-| A0 | Foundation (uv, ruff, mypy, pytest, config, seeding, metadata) | DONE | `make ci` | 12 tests pass |
-| A0 | Pre-commit hooks | DONE | `uv run pre-commit run --all-files` | ruff, mypy, trailing whitespace |
-| A0 | GitHub Actions CI | DONE | `.github/workflows/ci.yml` | lint → typecheck → test |
+| A0 | Foundation (uv, ruff, mypy, pytest, config, seeding, metadata) | DONE | `uv run pytest tests/unit/test_config.py tests/unit/test_seeding.py tests/unit/test_run_metadata.py` | 12 tests |
+| A0 | GitHub Actions CI | DONE | `.github/workflows/ci.yml` | lint (3.12) + test (3.12, 3.13) |
 | A0 | Docker Compose profiles | DONE | `docker compose config --profiles` | core, ml, platform, streaming, security, observability |
-| A0 | Makefile | DONE | `make help` | install, dev, lint, typecheck, test, up, down |
 | A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains (incident v1, v2, commerce), 36 tests, OpenAPI specs, MCP tools |
 | A2 | Contract compiler | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | Normalizer (MCP + OpenAPI), semantic differ with rename detection, 16 tests |
-| A3 | Dataset engineering | DONE | `uv run pytest tests/unit/test_dataset.py` | 47 seed examples (10 categories), template-based split, 15 tests. Augmentation to 3k+ deferred. |
-| A4 | Evaluation harness + baselines | DONE | `uv run pytest tests/unit/test_evaluation.py` | Executor, 6 metrics with bootstrap 95% CI, 3 baselines, results in results/*.json. 19 tests. **M1 MILESTONE** |
-| A5 | LoRA SFT | PARTIAL | `uv run pytest tests/unit/test_training.py` | Formatter, training pipeline, 8 tests. Needs HF auth to download model for actual training run. |
-| A6 | Contract-change recovery | DEFERRED | | Headline experiment |
-| A7 | Registry and promotion | DEFERRED | | MLflow + gates |
+| A3 | Dataset engineering | DONE | `uv run pytest tests/unit/test_dataset.py` | 47 seed examples (10 categories), template-based split, 15 tests |
+| A4 | Evaluation harness + baselines | DONE | `uv run pytest tests/unit/test_evaluation.py` | Executor, 6 metrics with bootstrap 95% CI, 3 baselines. **M1 MILESTONE** |
+| A5 | LoRA SFT | DONE | `uv run pytest tests/unit/test_training.py` | TRL+PEFT, completion-only loss, 10-step smoke test: train_loss=1.336, eval_loss=1.322. 8 tests. |
+| A6 | Contract-change recovery | DONE | `uv run pytest tests/unit/test_recovery.py` | v2 targeted data + hard negatives, 3 recovery datasets (v2-only, v2+replay, full retrain), v2 eval set. 7 tests. |
+| A7 | Registry and promotion | DONE | `uv run pytest tests/unit/test_registry.py` | Local registry, promotion gates (task success, schema validity, v1 regression), SHA-256 verification. 13 tests. **M2 MILESTONE** |
 | A8 | Durable retraining workflow | DEFERRED | | Temporal |
 | A9 | Learned router | DEFERRED | | Logistic/XGBoost |
 | A10 | Failure mining | DEFERRED | | Active learning |
@@ -41,14 +39,24 @@ Last updated: 2026-12-08
 |------|--------|----------|-------|
 | Python / uv | DONE | ml/* | Pinned in pyproject.toml + uv.lock |
 | Pydantic / pydantic-settings | DONE | ml/core/config.py | Config system |
-| PyYAML | DONE | ml/core/config.py | Config loading |
-| ruff | DONE | Pre-commit + CI | Linting and formatting |
-| mypy | DONE | Pre-commit + CI | Type checking |
-| pytest | DONE | tests/unit/ | 48 tests |
+| PyTorch / Transformers | DONE | ml/training/ | SmolLM2-135M-Instruct, CPU float32 |
+| TRL / PEFT | DONE | ml/training/sft.py | LoRA SFT with completion-only loss |
 | FastAPI | DONE | services/sandbox/ | Sandbox domains |
-| httpx | DONE | tests (TestClient) | API testing |
-| Docker Compose | DONE | docker-compose.yml | 6 profiles defined |
-| GitHub Actions | DONE | .github/workflows/ci.yml | CPU-only CI |
+| ruff / mypy | DONE | CI | Lint (3.12) + type check |
+| pytest | DONE | tests/unit/ | 126 tests |
+| GitHub Actions | DONE | .github/workflows/ci.yml | lint + test (3.12, 3.13 experimental) |
+
+## Results (from results/*.json)
+
+| Run | Metric | Value | CI 95% | File |
+|-----|--------|-------|--------|------|
+| baseline_rule_based | task_success | 27.3% | [0.0%, 54.5%] | results/baseline_rule_based.json |
+| baseline_rule_based | tool_selection | 54.5% | [27.3%, 81.8%] | results/baseline_rule_based.json |
+| baseline_random | task_success | 0.0% | [0.0%, 0.0%] | results/baseline_random.json |
+| baseline_first_tool | task_success | 0.0% | [0.0%, 0.0%] | results/baseline_first_tool.json |
+| sft_lora_smoke_test | train_loss | 1.336 | — | results/sft_lora_smoke_test.json |
+| sft_lora_smoke_test | eval_loss | 1.322 | — | results/sft_lora_smoke_test.json |
+| sft_lora_smoke_test | trainable_params | 1,843,200 / 136M (1.35%) | — | results/sft_lora_smoke_test.json |
 
 ## Time Log
 
@@ -59,4 +67,7 @@ Last updated: 2026-12-08
 | 2026-12-08 | ~30min | A2: Contract compiler |
 | 2026-12-08 | ~30min | A3: Dataset engineering |
 | 2026-12-08 | ~45min | A4: Evaluation harness + baselines (M1) |
-| 2026-12-08 | ~30min | A5: LoRA SFT pipeline (blocked on HF auth for model download) |
+| 2026-12-08 | ~45min | A5: LoRA SFT pipeline + smoke test |
+| 2026-12-08 | ~30min | A6: Contract-change recovery data |
+| 2026-12-08 | ~30min | A7: Registry and promotion gates |
+| 2026-12-08 | ~30min | Colab runner, CI matrix, ADR-002 |
