@@ -22,7 +22,9 @@ def split_by_template(
     the target fraction. Ensures at least min_eval examples per category in eval.
     """
     # Group by category, then by template within category
-    by_category: dict[str, dict[str, list[TrainingExample]]] = defaultdict(lambda: defaultdict(list))
+    by_category: dict[str, dict[str, list[TrainingExample]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
     for ex in examples:
         by_category[ex.category.value][ex.template_id].append(ex)
 

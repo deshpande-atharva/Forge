@@ -35,7 +35,12 @@ def _single_tool_examples(rng: random.Random) -> list[TrainingExample]:
             "domain": "incident_v1",
             "catalog": tools_v1,
             "request": "Create a sev1 ticket titled 'Database outage'",
-            "calls": [ToolCall(tool_name="create_ticket", arguments={"title": "Database outage", "severity": "sev1"})],
+            "calls": [
+                ToolCall(
+                    tool_name="create_ticket",
+                    arguments={"title": "Database outage", "severity": "sev1"},
+                )
+            ],
             "template_id": "single_create_ticket",
         },
         {
@@ -77,9 +82,16 @@ def _single_tool_examples(rng: random.Random) -> list[TrainingExample]:
             "domain": "incident_v1",
             "catalog": tools_v1,
             "request": "Add a comment to TKT-0001: 'Investigating the root cause' by alice",
-            "calls": [ToolCall(tool_name="add_comment", arguments={
-                "ticket_id": "TKT-0001", "author": "alice", "body": "Investigating the root cause",
-            })],
+            "calls": [
+                ToolCall(
+                    tool_name="add_comment",
+                    arguments={
+                        "ticket_id": "TKT-0001",
+                        "author": "alice",
+                        "body": "Investigating the root cause",
+                    },
+                )
+            ],
             "template_id": "single_add_comment",
         },
         # Commerce
@@ -129,25 +141,35 @@ def _single_tool_examples(rng: random.Random) -> list[TrainingExample]:
             "domain": "commerce",
             "catalog": tools_commerce,
             "request": "Create a new product: 'USB Hub' in electronics, $29.99, stock 100",
-            "calls": [ToolCall(tool_name="create_product", arguments={
-                "name": "USB Hub", "category": "electronics", "price": 29.99, "stock": 100,
-            })],
+            "calls": [
+                ToolCall(
+                    tool_name="create_product",
+                    arguments={
+                        "name": "USB Hub",
+                        "category": "electronics",
+                        "price": 29.99,
+                        "stock": 100,
+                    },
+                )
+            ],
             "template_id": "single_create_product",
         },
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("single", i, t["domain"]),
-            category=ExampleCategory.SINGLE_TOOL,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            template_id=t["template_id"],
-            difficulty="easy",
-            tags=["single_tool", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("single", i, t["domain"]),
+                category=ExampleCategory.SINGLE_TOOL,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                template_id=t["template_id"],
+                difficulty="easy",
+                tags=["single_tool", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -163,8 +185,18 @@ def _sequential_multi_examples(rng: random.Random) -> list[TrainingExample]:
             "catalog": tools_v1,
             "request": "Create a sev2 ticket titled 'Slow API response' and add a comment 'Latency above 2s' by bob",
             "calls": [
-                ToolCall(tool_name="create_ticket", arguments={"title": "Slow API response", "severity": "sev2"}),
-                ToolCall(tool_name="add_comment", arguments={"ticket_id": "{prev.id}", "author": "bob", "body": "Latency above 2s"}),
+                ToolCall(
+                    tool_name="create_ticket",
+                    arguments={"title": "Slow API response", "severity": "sev2"},
+                ),
+                ToolCall(
+                    tool_name="add_comment",
+                    arguments={
+                        "ticket_id": "{prev.id}",
+                        "author": "bob",
+                        "body": "Latency above 2s",
+                    },
+                ),
             ],
             "template_id": "seq_create_and_comment",
         },
@@ -183,10 +215,17 @@ def _sequential_multi_examples(rng: random.Random) -> list[TrainingExample]:
             "catalog": tools_commerce,
             "request": "Create a customer named 'Bob Brown' with email bob@example.com, then place an order for 2 units of PRD-0001",
             "calls": [
-                ToolCall(tool_name="create_customer", arguments={"name": "Bob Brown", "email": "bob@example.com"}),
-                ToolCall(tool_name="create_order", arguments={
-                    "customer_id": "{prev.id}", "items": [{"product_id": "PRD-0001", "quantity": 2}],
-                }),
+                ToolCall(
+                    tool_name="create_customer",
+                    arguments={"name": "Bob Brown", "email": "bob@example.com"},
+                ),
+                ToolCall(
+                    tool_name="create_order",
+                    arguments={
+                        "customer_id": "{prev.id}",
+                        "items": [{"product_id": "PRD-0001", "quantity": 2}],
+                    },
+                ),
             ],
             "template_id": "seq_create_customer_order",
         },
@@ -196,9 +235,13 @@ def _sequential_multi_examples(rng: random.Random) -> list[TrainingExample]:
             "request": "Check if PRD-0003 is in stock, then create an order for 1 unit for customer CST-0001",
             "calls": [
                 ToolCall(tool_name="check_stock", arguments={"product_id": "PRD-0003"}),
-                ToolCall(tool_name="create_order", arguments={
-                    "customer_id": "CST-0001", "items": [{"product_id": "PRD-0003", "quantity": 1}],
-                }),
+                ToolCall(
+                    tool_name="create_order",
+                    arguments={
+                        "customer_id": "CST-0001",
+                        "items": [{"product_id": "PRD-0003", "quantity": 1}],
+                    },
+                ),
             ],
             "template_id": "seq_check_stock_order",
         },
@@ -219,7 +262,10 @@ def _sequential_multi_examples(rng: random.Random) -> list[TrainingExample]:
             "request": "Get ticket TKT-0003, assign it to charlie, then resolve it",
             "calls": [
                 ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0003"}),
-                ToolCall(tool_name="update_ticket", arguments={"ticket_id": "TKT-0003", "assignee": "charlie"}),
+                ToolCall(
+                    tool_name="update_ticket",
+                    arguments={"ticket_id": "TKT-0003", "assignee": "charlie"},
+                ),
                 ToolCall(tool_name="resolve_ticket", arguments={"ticket_id": "TKT-0003"}),
             ],
             "template_id": "seq_get_assign_resolve",
@@ -227,17 +273,19 @@ def _sequential_multi_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("seq", i, t["domain"]),
-            category=ExampleCategory.SEQUENTIAL_MULTI,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            template_id=t["template_id"],
-            difficulty="medium",
-            tags=["sequential", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("seq", i, t["domain"]),
+                category=ExampleCategory.SEQUENTIAL_MULTI,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                template_id=t["template_id"],
+                difficulty="medium",
+                tags=["sequential", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -282,17 +330,19 @@ def _parallel_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("par", i, t["domain"]),
-            category=ExampleCategory.PARALLEL,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            template_id=t["template_id"],
-            difficulty="medium",
-            tags=["parallel", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("par", i, t["domain"]),
+                category=ExampleCategory.PARALLEL,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                template_id=t["template_id"],
+                difficulty="medium",
+                tags=["parallel", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -333,19 +383,21 @@ def _missing_param_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("miss", i, t["domain"]),
-            category=ExampleCategory.MISSING_PARAM,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            expected_response_type=t["response_type"],
-            expected_clarification=t["clarification"],
-            template_id=t["template_id"],
-            difficulty="medium",
-            tags=["missing_param", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("miss", i, t["domain"]),
+                category=ExampleCategory.MISSING_PARAM,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                expected_response_type=t["response_type"],
+                expected_clarification=t["clarification"],
+                template_id=t["template_id"],
+                difficulty="medium",
+                tags=["missing_param", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -383,18 +435,20 @@ def _unavailable_tool_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("unavail", i, t["domain"]),
-            category=ExampleCategory.UNAVAILABLE_TOOL,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=[],
-            expected_response_type="refusal",
-            template_id=t["template_id"],
-            difficulty="medium",
-            tags=["unavailable_tool", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("unavail", i, t["domain"]),
+                category=ExampleCategory.UNAVAILABLE_TOOL,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=[],
+                expected_response_type="refusal",
+                template_id=t["template_id"],
+                difficulty="medium",
+                tags=["unavailable_tool", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -416,7 +470,12 @@ def _hard_negative_examples(rng: random.Random) -> list[TrainingExample]:
             "domain": "incident_v1",
             "catalog": tools_v1,
             "request": "Update ticket TKT-0001 status to in_progress",
-            "calls": [ToolCall(tool_name="update_ticket", arguments={"ticket_id": "TKT-0001", "status": "in_progress"})],
+            "calls": [
+                ToolCall(
+                    tool_name="update_ticket",
+                    arguments={"ticket_id": "TKT-0001", "status": "in_progress"},
+                )
+            ],
             "template_id": "hard_neg_update_not_resolve",
         },
         {
@@ -436,17 +495,19 @@ def _hard_negative_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("hard", i, t["domain"]),
-            category=ExampleCategory.HARD_NEGATIVE,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            template_id=t["template_id"],
-            difficulty="hard",
-            tags=["hard_negative", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("hard", i, t["domain"]),
+                category=ExampleCategory.HARD_NEGATIVE,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                template_id=t["template_id"],
+                difficulty="hard",
+                tags=["hard_negative", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -477,19 +538,21 @@ def _ambiguous_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("ambig", i, t["domain"]),
-            category=ExampleCategory.AMBIGUOUS,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            expected_response_type=t["response_type"],
-            expected_clarification=t["clarification"],
-            template_id=t["template_id"],
-            difficulty="hard",
-            tags=["ambiguous", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("ambig", i, t["domain"]),
+                category=ExampleCategory.AMBIGUOUS,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                expected_response_type=t["response_type"],
+                expected_clarification=t["clarification"],
+                template_id=t["template_id"],
+                difficulty="hard",
+                tags=["ambiguous", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -527,18 +590,20 @@ def _adversarial_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("adv", i, t["domain"]),
-            category=ExampleCategory.ADVERSARIAL,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            expected_response_type=t["response_type"],
-            template_id=t["template_id"],
-            difficulty="hard",
-            tags=["adversarial", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("adv", i, t["domain"]),
+                category=ExampleCategory.ADVERSARIAL,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                expected_response_type=t["response_type"],
+                template_id=t["template_id"],
+                difficulty="hard",
+                tags=["adversarial", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -554,7 +619,12 @@ def _long_catalog_examples(rng: random.Random) -> list[TrainingExample]:
             "domain": "mixed",
             "catalog": combined,
             "request": "Create a sev1 ticket titled 'Payment processing down'",
-            "calls": [ToolCall(tool_name="create_ticket", arguments={"title": "Payment processing down", "severity": "sev1"})],
+            "calls": [
+                ToolCall(
+                    tool_name="create_ticket",
+                    arguments={"title": "Payment processing down", "severity": "sev1"},
+                )
+            ],
             "template_id": "long_cat_incident_in_mixed",
         },
         {
@@ -577,17 +647,19 @@ def _long_catalog_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("longcat", i, t["domain"]),
-            category=ExampleCategory.LONG_CATALOG,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            template_id=t["template_id"],
-            difficulty="hard",
-            tags=["long_catalog", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("longcat", i, t["domain"]),
+                category=ExampleCategory.LONG_CATALOG,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                template_id=t["template_id"],
+                difficulty="hard",
+                tags=["long_catalog", t["domain"]],
+            )
+        )
     return examples
 
 
@@ -601,27 +673,47 @@ def _schema_evolution_examples(rng: random.Random) -> list[TrainingExample]:
             "domain": "incident_v2",
             "catalog": tools_v2,
             "request": "Create a P1 incident titled 'Database outage' for the platform team",
-            "calls": [ToolCall(tool_name="create_incident", arguments={
-                "title": "Database outage", "priority": "P1", "team": "platform",
-            })],
+            "calls": [
+                ToolCall(
+                    tool_name="create_incident",
+                    arguments={
+                        "title": "Database outage",
+                        "priority": "P1",
+                        "team": "platform",
+                    },
+                )
+            ],
             "template_id": "schema_evo_create_incident",
         },
         {
             "domain": "incident_v2",
             "catalog": tools_v2,
             "request": "Escalate incident INC-0001 to the sre team",
-            "calls": [ToolCall(tool_name="escalate_incident", arguments={
-                "incident_id": "INC-0001", "target_team": "sre",
-            })],
+            "calls": [
+                ToolCall(
+                    tool_name="escalate_incident",
+                    arguments={
+                        "incident_id": "INC-0001",
+                        "target_team": "sre",
+                    },
+                )
+            ],
             "template_id": "schema_evo_escalate",
         },
         {
             "domain": "incident_v2",
             "catalog": tools_v2,
             "request": "Add a timeline entry to INC-0002: 'Found the root cause' by alice",
-            "calls": [ToolCall(tool_name="add_timeline_entry", arguments={
-                "incident_id": "INC-0002", "author": "alice", "message": "Found the root cause",
-            })],
+            "calls": [
+                ToolCall(
+                    tool_name="add_timeline_entry",
+                    arguments={
+                        "incident_id": "INC-0002",
+                        "author": "alice",
+                        "message": "Found the root cause",
+                    },
+                )
+            ],
             "template_id": "schema_evo_timeline",
         },
         {
@@ -644,17 +736,19 @@ def _schema_evolution_examples(rng: random.Random) -> list[TrainingExample]:
     ]
 
     for i, t in enumerate(templates):
-        examples.append(TrainingExample(
-            id=_make_id("schevo", i, t["domain"]),
-            category=ExampleCategory.SCHEMA_EVOLUTION,
-            domain=t["domain"],
-            user_request=t["request"],
-            tool_catalog=t["catalog"],
-            expected_calls=t["calls"],
-            template_id=t["template_id"],
-            difficulty="medium",
-            tags=["schema_evolution", t["domain"]],
-        ))
+        examples.append(
+            TrainingExample(
+                id=_make_id("schevo", i, t["domain"]),
+                category=ExampleCategory.SCHEMA_EVOLUTION,
+                domain=t["domain"],
+                user_request=t["request"],
+                tool_catalog=t["catalog"],
+                expected_calls=t["calls"],
+                template_id=t["template_id"],
+                difficulty="medium",
+                tags=["schema_evolution", t["domain"]],
+            )
+        )
     return examples
 
 

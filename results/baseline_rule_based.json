@@ -1,0 +1,440 @@
+{
+  "run_id": "baseline_rule_based",
+  "timestamp": "2026-12-08T18:58:12.583916+00:00",
+  "git_sha": "9560a071b2ad7d766d948ad889c1c89181bb5cff",
+  "config_hash": "978c595cae8b",
+  "seed": 42,
+  "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "model_revision": "main",
+  "dataset_hash": "fa4a10b28d6bf5e3",
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python_version": "3.12.14",
+    "cpu_count": 8
+  },
+  "metrics": {
+    "aggregate": {
+      "schema_validity": {
+        "value": 0.7273,
+        "ci_95_lower": 0.4545,
+        "ci_95_upper": 1.0,
+        "n": 11
+      },
+      "tool_selection_accuracy": {
+        "value": 0.5455,
+        "ci_95_lower": 0.2727,
+        "ci_95_upper": 0.8182,
+        "n": 11
+      },
+      "argument_exact_match": {
+        "value": 0.1818,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.4545,
+        "n": 11
+      },
+      "task_success": {
+        "value": 0.2727,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.5455,
+        "n": 11
+      },
+      "hallucinated_call_rate": {
+        "value": 0.0,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.0,
+        "n": 11
+      },
+      "clarification_correctness": {
+        "value": 0.0909,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.2727,
+        "n": 11
+      }
+    },
+    "per_category": {
+      "single_tool": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 2
+        },
+        "tool_selection_accuracy": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 2
+        },
+        "argument_exact_match": {
+          "value": 0.5,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 1.0,
+          "n": 2
+        },
+        "task_success": {
+          "value": 0.5,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 1.0,
+          "n": 2
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 2
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 2
+        }
+      },
+      "sequential_multi": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "parallel": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "missing_param": {
+        "schema_validity": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "unavailable_tool": {
+        "schema_validity": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "hard_negative": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "ambiguous": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        }
+      },
+      "adversarial": {
+        "schema_validity": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "long_catalog": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      },
+      "schema_evolution": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "tool_selection_accuracy": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 1
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 1
+        }
+      }
+    }
+  },
+  "duration_seconds": 0.734,
+  "extra": {}
+}

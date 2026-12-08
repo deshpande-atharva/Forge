@@ -14,7 +14,7 @@ Last updated: 2026-12-08
 | A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains (incident v1, v2, commerce), 36 tests, OpenAPI specs, MCP tools |
 | A2 | Contract compiler | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | Normalizer (MCP + OpenAPI), semantic differ with rename detection, 16 tests |
 | A3 | Dataset engineering | DONE | `uv run pytest tests/unit/test_dataset.py` | 47 seed examples (10 categories), template-based split, 15 tests. Augmentation to 3k+ deferred. |
-| A4 | Evaluation harness | DEFERRED | | Executable eval with bootstrap CI |
+| A4 | Evaluation harness + baselines | DONE | `uv run pytest tests/unit/test_evaluation.py` | Executor, 6 metrics with bootstrap 95% CI, 3 baselines, results in results/*.json. 19 tests. **M1 MILESTONE** |
 | A5 | LoRA SFT | DEFERRED | | TRL + PEFT on CPU |
 | A6 | Contract-change recovery | DEFERRED | | Headline experiment |
 | A7 | Registry and promotion | DEFERRED | | MLflow + gates |
@@ -58,3 +58,4 @@ Last updated: 2026-12-08
 | 2026-12-08 | ~45min | A1: Sandbox environments |
 | 2026-12-08 | ~30min | A2: Contract compiler |
 | 2026-12-08 | ~30min | A3: Dataset engineering |
+| 2026-12-08 | ~45min | A4: Evaluation harness + baselines (M1) |
