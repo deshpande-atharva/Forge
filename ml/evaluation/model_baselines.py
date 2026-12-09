@@ -1,7 +1,11 @@
 """Model-based baselines using SmolLM2-135M-Instruct.
 
 Runs the base model (no fine-tuning) on eval examples to establish
-the zero-shot and structured-decoding baselines.
+the zero-shot baseline. Optimized for CPU speed:
+- max_new_tokens=128 (tool calls are ~30-50 tokens)
+- Greedy decoding with KV cache (default in generate())
+- EOS token stopping
+- Truncated prompt at 512 tokens
 """
 
 from __future__ import annotations
@@ -18,7 +22,7 @@ _model: Any = None
 _tokenizer: Any = None
 
 
-def _load_model() -> tuple[Any, Any]:
+def _load_model(model_name: str = "HuggingFaceTB/SmolLM2-135M-Instruct") -> tuple[Any, Any]:
     """Load model and tokenizer once, cache for reuse."""
     global _model, _tokenizer
     if _model is not None:
@@ -27,14 +31,13 @@ def _load_model() -> tuple[Any, Any]:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    model_name = "HuggingFaceTB/SmolLM2-135M-Instruct"
     print(f"Loading {model_name}...")
     _tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=False)
     if _tokenizer.pad_token is None:
         _tokenizer.pad_token = _tokenizer.eos_token
     _model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=torch.float32,
+        dtype=torch.float32,
         trust_remote_code=False,
     )
     _model.eval()
@@ -42,8 +45,11 @@ def _load_model() -> tuple[Any, Any]:
     return _model, _tokenizer
 
 
-def _generate_response(messages: list[dict[str, str]], max_new_tokens: int = 256) -> str:
-    """Generate a response from the model given chat messages."""
+def _generate_response(messages: list[dict[str, str]], max_new_tokens: int = 128) -> str:
+    """Generate a response from the model given chat messages.
+
+    Optimized for speed: greedy decoding, KV cache, early EOS stopping.
+    """
     import torch
 
     model, tokenizer = _load_model()
@@ -60,24 +66,19 @@ def _generate_response(messages: list[dict[str, str]], max_new_tokens: int = 256
             **inputs,
             max_new_tokens=max_new_tokens,
             do_sample=False,
-            temperature=1.0,
             pad_token_id=tokenizer.pad_token_id,
+            eos_token_id=tokenizer.eos_token_id,
         )
 
-    # Decode only the generated tokens
     generated = outputs[0][inputs["input_ids"].shape[1] :]
     return tokenizer.decode(generated, skip_special_tokens=True).strip()
 
 
 def _parse_tool_calls(text: str) -> tuple[list[ToolCall], str]:
-    """Try to parse tool calls from model output.
-
-    Returns (calls, response_type).
-    """
-    # Try to parse as JSON
+    """Try to parse tool calls from model output."""
     text = text.strip()
 
-    # Try to find JSON in the response
+    # Try JSON object
     json_match = re.search(r"\{.*\}", text, re.DOTALL)
     array_match = re.search(r"\[.*\]", text, re.DOTALL)
 
@@ -112,24 +113,25 @@ def _parse_tool_calls(text: str) -> tuple[list[ToolCall], str]:
         except (json.JSONDecodeError, KeyError):
             pass
 
-    # Check for refusal/clarification patterns
+    # Refusal / clarification detection
     lower = text.lower()
     if any(w in lower for w in ["cannot", "can't", "unable", "don't have", "not available"]):
         return [], "refusal"
     if any(w in lower for w in ["could you", "please provide", "what", "which", "need more"]):
         return [], "clarification"
 
-    # Default: treat as failed tool call attempt
     return [], "tool_call"
 
 
 def zero_shot_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
-    """Zero-shot baseline: base model with no fine-tuning."""
+    """Zero-shot baseline: base model with no fine-tuning.
+
+    Uses the example's own tool_catalog (domain-specific, not the full combined catalog).
+    """
     system_prompt = format_tool_catalog(example.tool_catalog)
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": example.user_request},
     ]
-
     response = _generate_response(messages)
     return _parse_tool_calls(response)

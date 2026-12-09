@@ -1,0 +1,103 @@
+{
+  "run_id": "baseline_random_v2_test",
+  "timestamp": "2026-12-09T23:11:30.665631+00:00",
+  "git_sha": "1fdd625866366b5bbd66158357b65c18ac95b3cc",
+  "config_hash": "978c595cae8b",
+  "seed": 42,
+  "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "model_revision": "main",
+  "dataset_hash": "fa4a10b28d6bf5e3",
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python_version": "3.12.14",
+    "cpu_count": 8,
+    "torch_version": "2.15.0+cpu",
+    "cuda_available": false
+  },
+  "metrics": {
+    "aggregate": {
+      "schema_validity": {
+        "value": 1.0,
+        "ci_95_lower": 1.0,
+        "ci_95_upper": 1.0,
+        "n": 160
+      },
+      "tool_selection_accuracy": {
+        "value": 0.1125,
+        "ci_95_lower": 0.0688,
+        "ci_95_upper": 0.1625,
+        "n": 160
+      },
+      "argument_exact_match": {
+        "value": 0.0,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.0,
+        "n": 160
+      },
+      "task_success": {
+        "value": 0.0125,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.0312,
+        "n": 160
+      },
+      "hallucinated_call_rate": {
+        "value": 0.0,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.0,
+        "n": 160
+      },
+      "clarification_correctness": {
+        "value": 0.0,
+        "ci_95_lower": 0.0,
+        "ci_95_upper": 0.0,
+        "n": 160
+      }
+    },
+    "per_category": {
+      "schema_evolution": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 160
+        },
+        "tool_selection_accuracy": {
+          "value": 0.1125,
+          "ci_95_lower": 0.0688,
+          "ci_95_upper": 0.1625,
+          "n": 160
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 160
+        },
+        "task_success": {
+          "value": 0.0125,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0312,
+          "n": 160
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 160
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 160
+        }
+      }
+    },
+    "split_name": "v2_test",
+    "split_count": 160,
+    "split_hash": "e65c1a9862d9dbbf"
+  },
+  "duration_seconds": 22.578,
+  "extra": {}
+}
