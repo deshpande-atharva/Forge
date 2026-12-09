@@ -1,50 +1,62 @@
 # FORGE Status
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Track A: ML
 
 | Step | Component | Status | Test Command | Notes |
 |------|-----------|--------|-------------|-------|
 | A0 | Foundation (uv, ruff, mypy, pytest, config, seeding, metadata) | DONE | `uv run pytest tests/unit/test_config.py tests/unit/test_seeding.py tests/unit/test_run_metadata.py` | 12 tests |
-| A0 | GitHub Actions CI | DONE | `.github/workflows/ci.yml` | lint (3.12) + test (3.12, 3.13) |
-| A0 | Docker Compose profiles | DONE | `docker compose config --profiles` | core, ml, platform, streaming, security, observability |
-| A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains (incident v1, v2, commerce), 36 tests, OpenAPI specs, MCP tools |
-| A2 | Contract compiler | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | Normalizer (MCP + OpenAPI), semantic differ with rename detection, 16 tests |
-| A3 | Dataset engineering | DONE | `uv run pytest tests/unit/test_dataset.py` | 47 seed examples (10 categories), template-based split, 15 tests |
-| A4 | Evaluation harness + baselines | DONE | `uv run pytest tests/unit/test_evaluation.py` | Executor, 6 metrics with bootstrap 95% CI, 3 baselines. **M1 MILESTONE** |
-| A5 | LoRA SFT | DONE | `uv run pytest tests/unit/test_training.py` | TRL+PEFT, completion-only loss, 10-step smoke test: train_loss=1.336, eval_loss=1.322. 8 tests. |
-| A6 | Contract-change recovery | DONE | `uv run pytest tests/unit/test_recovery.py` | v2 targeted data + hard negatives, 3 recovery datasets (v2-only, v2+replay, full retrain), v2 eval set. 7 tests. |
-| A7 | Registry and promotion | DONE | `uv run pytest tests/unit/test_registry.py` | Local registry, promotion gates (task success, schema validity, v1 regression), SHA-256 verification. 13 tests. **M2 MILESTONE** |
-| A8 | Durable retraining workflow | DEFERRED | | Temporal |
-| A9 | Learned router | DEFERRED | | Logistic/XGBoost |
-| A10 | Failure mining | DEFERRED | | Active learning |
-| A11 | Advanced (DPO, GRPO, distillation, Triton) | DEFERRED | | |
+| A0 | GitHub Actions CI | DONE | `.github/workflows/ci.yml` | lint (3.12) + test (3.12, 3.13 experimental) |
+| A0 | Docker Compose profiles | DONE | `docker compose config` | 6 profiles defined, not yet consumed by any workload |
+| A1 | Sandbox environments | DONE | `uv run pytest tests/unit/test_sandbox.py` | 3 domains, 33 endpoints, deterministic state, MCP tools, OpenAPI specs. 36 tests. |
+| A2 | Contract compiler — normalizer + semantic differ | DONE | `uv run pytest tests/unit/test_contract_compiler.py` | 16 tests |
+| A2 | Contract compiler — oasdiff integration | DEFERRED | | Spec calls for oasdiff alongside custom differ; only custom built |
+| A3 | Dataset — template-based generator | PARTIAL | `uv run pytest tests/unit/test_dataset.py` | 47 examples (36 train / 11 eval). Spec requires 3k+ train, 400+ eval. 15 tests. |
+| A3 | Dataset — Great Expectations validation | DEFERRED | | Not started |
+| A3 | Dataset — MinHash dedup | DEFERRED | | Not started |
+| A3 | Dataset — Polars / Parquet processing | DEFERRED | | Currently plain Python lists, not Parquet |
+| A3 | Dataset — DVC + MinIO versioning | DEFERRED | | Not started |
+| A3 | Dataset — dataset card | DEFERRED | | Not written |
+| A3 | Dataset — separate v2 eval set | PARTIAL | | 5 v2 eval examples in recovery.py; spec requires 150+ |
+| A4 | Eval harness — executor + 6 metrics + bootstrap CI | DONE | `uv run pytest tests/unit/test_evaluation.py` | 19 tests |
+| A4 | Baselines — rule-based | DONE | | 27.3% task success on 11 examples |
+| A4 | Baselines — base model zero-shot | DEFERRED | | Spec requires this; not built |
+| A4 | Baselines — base model + structured decoding | DEFERRED | | Spec requires this; not built |
+| A4 | Baselines — BFCL subset | DEFERRED | | Not started |
+| A5 | LoRA SFT — training pipeline | DONE | `uv run pytest tests/unit/test_training.py` | TRL+PEFT, completion-only loss. 8 tests. |
+| A5 | LoRA SFT — 10-step smoke test | DONE | | train_loss=1.336, eval_loss=1.322, 43 min CPU |
+| A5 | LoRA SFT — Optuna sweep (2-4 configs) | DEFERRED | | Spec requires sweep; only 1 config run |
+| A5 | LoRA SFT — MLflow tracking + MinIO artifacts | DEFERRED | | Not started |
+| A5 | QLoRA config | DEFERRED | | Documented in learning doc only, no code |
+| A6 | Recovery — data generation | DONE | `uv run pytest tests/unit/test_recovery.py` | v2 targeted + hard negatives, 3 dataset strategies. 7 tests. |
+| A6 | Recovery — actual experiment (train + measure) | DEFERRED | | Never run; no results in results/*.json |
+| A6 | Recovery — experiment report | DEFERRED | | docs/experiments/contract-recovery.md not written |
+| A7 | Registry — local file-based | DONE | `uv run pytest tests/unit/test_registry.py` | 13 tests |
+| A7 | Registry — MLflow with champion/candidate | DEFERRED | | Spec requires MLflow; using JSON file instead |
+| A7 | Registry — promotion gates run on real metrics | DEFERRED | | Gate code exists but never run on actual results |
+| A7 | Registry — Cosign signing | DEFERRED | | Not started |
 
 ## Track B: Platform
 
-| Step | Component | Status | Test Command | Notes |
-|------|-----------|--------|-------------|-------|
-| B1 | Inference service | DEFERRED | | FastAPI + Transformers + PEFT |
-| B2 | Go gateway | DEFERRED | | chi + gRPC |
-| B3 | Control plane | DEFERRED | | Go + Postgres |
-| B4 | Frontend studio | DEFERRED | | Next.js |
-| B5 | Observability | DEFERRED | | OTel + Grafana stack |
-| B6 | Kubernetes / GitOps | DEFERRED | | kind + Helm + Argo |
-| B7 | Reliability and docs | DEFERRED | | Fault injection, load tests, MkDocs |
+| Step | Component | Status | Notes |
+|------|-----------|--------|-------|
+| B1–B7 | All platform components | DEFERRED | Not started |
 
-## Technology Map Status
+## Technology Map — Actual vs Spec
 
-| Tool | Status | Consumer | Notes |
-|------|--------|----------|-------|
-| Python / uv | DONE | ml/* | Pinned in pyproject.toml + uv.lock |
-| Pydantic / pydantic-settings | DONE | ml/core/config.py | Config system |
-| PyTorch / Transformers | DONE | ml/training/ | SmolLM2-135M-Instruct, CPU float32 |
-| TRL / PEFT | DONE | ml/training/sft.py | LoRA SFT with completion-only loss |
-| FastAPI | DONE | services/sandbox/ | Sandbox domains |
-| ruff / mypy | DONE | CI | Lint (3.12) + type check |
-| pytest | DONE | tests/unit/ | 126 tests |
-| GitHub Actions | DONE | .github/workflows/ci.yml | lint + test (3.12, 3.13 experimental) |
+| Tool | Spec Status | Actual Status | Notes |
+|------|-------------|---------------|-------|
+| Polars, Parquet | Runs for real | DEFERRED | Dataset uses plain Python lists |
+| Great Expectations | Runs for real | DEFERRED | No validation rules written |
+| MinHash | Runs for real | DEFERRED | No dedup implemented |
+| DVC + MinIO | Runs for real | DEFERRED | No versioning configured |
+| MLflow | Runs for real | DEFERRED | Local JSON registry used instead |
+| Optuna | Runs for real | DEFERRED | No sweep implemented |
+| oasdiff | Runs for real | DEFERRED | Only custom differ built |
+| sentence-transformers | Runs for real | DEFERRED | Not yet consumed |
+| Cosign | Runs for real | DEFERRED | Not started |
+| scikit-learn, XGBoost | Runs for real | DEFERRED | Not yet consumed |
 
 ## Results (from results/*.json)
 
@@ -56,18 +68,11 @@ Last updated: 2026-12-08
 | baseline_first_tool | task_success | 0.0% | [0.0%, 0.0%] | results/baseline_first_tool.json |
 | sft_lora_smoke_test | train_loss | 1.336 | — | results/sft_lora_smoke_test.json |
 | sft_lora_smoke_test | eval_loss | 1.322 | — | results/sft_lora_smoke_test.json |
-| sft_lora_smoke_test | trainable_params | 1,843,200 / 136M (1.35%) | — | results/sft_lora_smoke_test.json |
+
+Note: All baselines run on only 11 eval examples. CIs are very wide. Must re-run on 400+ examples.
 
 ## Time Log
 
 | Date | Duration | Work Done |
 |------|----------|-----------|
-| 2026-12-08 | ~30min | A0: Full foundation setup |
-| 2026-12-08 | ~45min | A1: Sandbox environments |
-| 2026-12-08 | ~30min | A2: Contract compiler |
-| 2026-12-08 | ~30min | A3: Dataset engineering |
-| 2026-12-08 | ~45min | A4: Evaluation harness + baselines (M1) |
-| 2026-12-08 | ~45min | A5: LoRA SFT pipeline + smoke test |
-| 2026-12-08 | ~30min | A6: Contract-change recovery data |
-| 2026-12-08 | ~30min | A7: Registry and promotion gates |
-| 2026-12-08 | ~30min | Colab runner, CI matrix, ADR-002 |
+| 2026-12-08 | ~6h | A0-A7 initial build (partial), Colab runner, CI fixes |
