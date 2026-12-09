@@ -42,6 +42,20 @@ up: ## Start services (use PROFILE=core|ml|platform|observability)
 down: ## Stop all services
 	docker compose down
 
+import-run: ## Import Colab results from a zip file (usage: make import-run ZIP=path/to/forge_results.zip)
+	@if [ -z "$(ZIP)" ]; then echo "Usage: make import-run ZIP=path/to/forge_results.zip"; exit 1; fi
+	mkdir -p results
+	unzip -o "$(ZIP)" -d results/
+	@echo "Imported results:"
+	@ls -la results/*.json | wc -l
+	@echo "files in results/"
+
+baselines: ## Run fast baselines on deduped eval splits
+	$(PYTHON) -m ml.evaluation.run_baselines
+
+dataset: ## Generate full dataset pipeline (augment, dedup, validate, parquet)
+	$(PYTHON) -m ml.datasets.pipeline
+
 clean: ## Remove build artifacts and caches
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name .pytest_cache -exec rm -rf {} + 2>/dev/null || true

@@ -1,0 +1,83 @@
+# Colab Job Queue — priority order
+# The runner skips jobs whose results JSON already exists in Drive.
+# Each job writes results to results/<job_id>.json
+
+models:
+  primary: "Qwen/Qwen2.5-0.5B-Instruct"
+  secondary: "HuggingFaceTB/SmolLM2-135M-Instruct"
+
+jobs:
+  # ── a. Zero-shot baselines ────────────────────────────────
+  - id: "zero_shot_qwen_test"
+    type: "zero_shot"
+    model: "primary"
+    split: "test"
+    description: "Qwen2.5-0.5B zero-shot on deduped test set"
+
+  - id: "zero_shot_qwen_v2_test"
+    type: "zero_shot"
+    model: "primary"
+    split: "v2_test"
+    description: "Qwen2.5-0.5B zero-shot on v2 test set"
+
+  # ── b. Optuna sweep ──────────────────────────────────────
+  - id: "optuna_sweep_qwen"
+    type: "optuna_sweep"
+    model: "primary"
+    n_trials: 3
+    max_steps: 50
+    description: "Optuna sweep: rank, alpha, LR (3 configs, select on val loss)"
+
+  # ── c. Full eval of best v1 adapter ──────────────────────
+  - id: "sft_best_v1_test"
+    type: "eval_adapter"
+    model: "primary"
+    adapter: "best_from_sweep"
+    split: "test"
+    description: "Best v1 adapter evaluated on test set"
+
+  # ── d. v1 adapter on v2 (the drop) ──────────────────────
+  - id: "sft_best_v1_on_v2"
+    type: "eval_adapter"
+    model: "primary"
+    adapter: "best_from_sweep"
+    split: "v2_test"
+    description: "Best v1 adapter on v2 test (measure performance drop)"
+
+  # ── e. Recovery strategies ───────────────────────────────
+  - id: "recovery_v2_only"
+    type: "train_and_eval"
+    model: "primary"
+    dataset: "v2_only"
+    eval_splits: ["test", "v2_test"]
+    max_steps: 50
+    description: "Recovery: trained on v2-only data"
+
+  - id: "recovery_v2_replay"
+    type: "train_and_eval"
+    model: "primary"
+    dataset: "v2_replay"
+    eval_splits: ["test", "v2_test"]
+    max_steps: 50
+    description: "Recovery: trained on v2 + replay buffer"
+
+  - id: "recovery_full_retrain"
+    type: "train_and_eval"
+    model: "primary"
+    dataset: "full_retrain"
+    eval_splits: ["test", "v2_test"]
+    max_steps: 100
+    description: "Recovery: full retrain on v1+v2 combined"
+
+  # ── Secondary model (SmolLM2-135M) ──────────────────────
+  - id: "zero_shot_smol_test"
+    type: "zero_shot"
+    model: "secondary"
+    split: "test"
+    description: "SmolLM2-135M zero-shot on test set"
+
+  - id: "zero_shot_smol_v2_test"
+    type: "zero_shot"
+    model: "secondary"
+    split: "v2_test"
+    description: "SmolLM2-135M zero-shot on v2 test set"
