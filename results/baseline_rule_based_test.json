@@ -1,7 +1,7 @@
 {
   "run_id": "baseline_rule_based_test",
-  "timestamp": "2026-12-09T23:07:44.799504+00:00",
-  "git_sha": "1fdd625866366b5bbd66158357b65c18ac95b3cc",
+  "timestamp": "2026-12-09T23:39:07.785985+00:00",
+  "git_sha": "84cd28bc7cde1b1e2e1c10c60467fe634db9379d",
   "config_hash": "978c595cae8b",
   "seed": 42,
   "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
@@ -440,6 +440,6 @@
     "split_count": 756,
     "split_hash": "a42ed75f679e9f0d"
   },
-  "duration_seconds": 94.875,
+  "duration_seconds": 63.859,
   "extra": {}
 }

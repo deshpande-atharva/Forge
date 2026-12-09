@@ -28,8 +28,10 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Data & artifacts (tracked by DVC)
-data/
+# Data artifacts (raw files tracked by DVC, not git)
+data/*.parquet
+data/*.arrow
+data/*.csv
 *.parquet
 *.arrow
 *.safetensors

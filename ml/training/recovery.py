@@ -42,6 +42,10 @@ def generate_v2_targeted_data(
     - Include hard negatives using the OLD tool names (to teach the model not to use them)
     """
     v2_tools = incident_v2_tools()
+    v1_tools = incident_v1_tools()
+    # Combined catalog with v1 tools as traps — the model must learn to
+    # pick v2 tools even when v1 tools are available
+    trap_catalog = v1_tools + v2_tools
     examples: list[TrainingExample] = []
     idx = 0
 
@@ -153,7 +157,7 @@ def generate_v2_targeted_data(
                 category=ExampleCategory.SCHEMA_EVOLUTION,
                 domain="incident_v2",
                 user_request=t["request"],
-                tool_catalog=v2_tools,
+                tool_catalog=trap_catalog,
                 expected_calls=t["calls"],
                 template_id=t["template_id"],
                 difficulty="medium",
@@ -222,7 +226,7 @@ def generate_v2_targeted_data(
                 category=ExampleCategory.HARD_NEGATIVE,
                 domain="incident_v2",
                 user_request=t["request"],
-                tool_catalog=v2_tools,
+                tool_catalog=trap_catalog,
                 expected_calls=t["calls"],
                 template_id=t["template_id"],
                 difficulty="hard",
@@ -269,7 +273,9 @@ def build_recovery_datasets(
 
 def build_v2_eval_set() -> list[TrainingExample]:
     """Build a v2-specific eval set for measuring recovery."""
+    v1_tools = incident_v1_tools()
     v2_tools = incident_v2_tools()
+    trap_catalog = v1_tools + v2_tools  # old tools as traps
     examples: list[TrainingExample] = []
 
     eval_templates: list[dict[str, Any]] = [
@@ -333,7 +339,7 @@ def build_v2_eval_set() -> list[TrainingExample]:
                 category=ExampleCategory.SCHEMA_EVOLUTION,
                 domain="incident_v2",
                 user_request=t["request"],
-                tool_catalog=v2_tools,
+                tool_catalog=trap_catalog,
                 expected_calls=t["calls"],
                 template_id=t["template_id"],
                 difficulty="medium",

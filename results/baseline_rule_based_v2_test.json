@@ -1,7 +1,7 @@
 {
   "run_id": "baseline_rule_based_v2_test",
-  "timestamp": "2026-12-09T23:09:19.782453+00:00",
-  "git_sha": "1fdd625866366b5bbd66158357b65c18ac95b3cc",
+  "timestamp": "2026-12-09T23:40:11.687910+00:00",
+  "git_sha": "84cd28bc7cde1b1e2e1c10c60467fe634db9379d",
   "config_hash": "978c595cae8b",
   "seed": 42,
   "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
@@ -24,21 +24,21 @@
         "n": 160
       },
       "tool_selection_accuracy": {
-        "value": 1.0,
-        "ci_95_lower": 1.0,
-        "ci_95_upper": 1.0,
+        "value": 0.2875,
+        "ci_95_lower": 0.2188,
+        "ci_95_upper": 0.3625,
         "n": 160
       },
       "argument_exact_match": {
-        "value": 0.3312,
-        "ci_95_lower": 0.2562,
-        "ci_95_upper": 0.4062,
+        "value": 0.1125,
+        "ci_95_lower": 0.0625,
+        "ci_95_upper": 0.1625,
         "n": 160
       },
       "task_success": {
-        "value": 0.175,
-        "ci_95_lower": 0.1187,
-        "ci_95_upper": 0.2375,
+        "value": 0.075,
+        "ci_95_lower": 0.0375,
+        "ci_95_upper": 0.1187,
         "n": 160
       },
       "hallucinated_call_rate": {
@@ -55,49 +55,163 @@
       }
     },
     "per_category": {
-      "schema_evolution": {
+      "sequential_multi": {
         "schema_validity": {
           "value": 1.0,
           "ci_95_lower": 1.0,
           "ci_95_upper": 1.0,
-          "n": 160
+          "n": 42
         },
         "tool_selection_accuracy": {
-          "value": 1.0,
-          "ci_95_lower": 1.0,
-          "ci_95_upper": 1.0,
-          "n": 160
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 42
         },
         "argument_exact_match": {
-          "value": 0.3312,
-          "ci_95_lower": 0.2562,
-          "ci_95_upper": 0.4062,
-          "n": 160
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 42
         },
         "task_success": {
-          "value": 0.175,
-          "ci_95_lower": 0.1187,
-          "ci_95_upper": 0.2375,
-          "n": 160
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 42
         },
         "hallucinated_call_rate": {
           "value": 0.0,
           "ci_95_lower": 0.0,
           "ci_95_upper": 0.0,
-          "n": 160
+          "n": 42
         },
         "clarification_correctness": {
           "value": 0.0,
           "ci_95_lower": 0.0,
           "ci_95_upper": 0.0,
-          "n": 160
+          "n": 42
+        }
+      },
+      "parallel": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 14
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 14
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 14
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 14
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 14
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 14
+        }
+      },
+      "hard_negative": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 51
+        },
+        "tool_selection_accuracy": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 51
+        },
+        "argument_exact_match": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 51
+        },
+        "task_success": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 51
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 51
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 51
+        }
+      },
+      "schema_evolution": {
+        "schema_validity": {
+          "value": 1.0,
+          "ci_95_lower": 1.0,
+          "ci_95_upper": 1.0,
+          "n": 53
+        },
+        "tool_selection_accuracy": {
+          "value": 0.8679,
+          "ci_95_lower": 0.7736,
+          "ci_95_upper": 0.9623,
+          "n": 53
+        },
+        "argument_exact_match": {
+          "value": 0.3396,
+          "ci_95_lower": 0.2264,
+          "ci_95_upper": 0.4717,
+          "n": 53
+        },
+        "task_success": {
+          "value": 0.2264,
+          "ci_95_lower": 0.1132,
+          "ci_95_upper": 0.3396,
+          "n": 53
+        },
+        "hallucinated_call_rate": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 53
+        },
+        "clarification_correctness": {
+          "value": 0.0,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0,
+          "n": 53
         }
       }
     },
     "split_name": "v2_test",
     "split_count": 160,
-    "split_hash": "e65c1a9862d9dbbf"
+    "split_hash": "8e58701a3648f3f9"
   },
-  "duration_seconds": 25.141,
+  "duration_seconds": 7.375,
   "extra": {}
 }

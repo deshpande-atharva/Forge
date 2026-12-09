@@ -1,7 +1,7 @@
 {
   "run_id": "baseline_random_test",
-  "timestamp": "2026-12-09T23:09:45.027221+00:00",
-  "git_sha": "1fdd625866366b5bbd66158357b65c18ac95b3cc",
+  "timestamp": "2026-12-09T23:40:19.110714+00:00",
+  "git_sha": "84cd28bc7cde1b1e2e1c10c60467fe634db9379d",
   "config_hash": "978c595cae8b",
   "seed": 42,
   "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
@@ -24,9 +24,9 @@
         "n": 756
       },
       "tool_selection_accuracy": {
-        "value": 0.0608,
-        "ci_95_lower": 0.0463,
-        "ci_95_upper": 0.078,
+        "value": 0.0569,
+        "ci_95_lower": 0.041,
+        "ci_95_upper": 0.0728,
         "n": 756
       },
       "argument_exact_match": {
@@ -63,9 +63,9 @@
           "n": 303
         },
         "tool_selection_accuracy": {
-          "value": 0.0891,
-          "ci_95_lower": 0.0561,
-          "ci_95_upper": 0.1221,
+          "value": 0.1056,
+          "ci_95_lower": 0.0726,
+          "ci_95_upper": 0.1419,
           "n": 303
         },
         "argument_exact_match": {
@@ -253,9 +253,9 @@
           "n": 63
         },
         "tool_selection_accuracy": {
-          "value": 0.127,
-          "ci_95_lower": 0.0476,
-          "ci_95_upper": 0.2063,
+          "value": 0.0476,
+          "ci_95_lower": 0.0,
+          "ci_95_upper": 0.0952,
           "n": 63
         },
         "argument_exact_match": {
@@ -367,9 +367,9 @@
           "n": 49
         },
         "tool_selection_accuracy": {
-          "value": 0.0612,
+          "value": 0.0408,
           "ci_95_lower": 0.0,
-          "ci_95_upper": 0.1224,
+          "ci_95_upper": 0.102,
           "n": 49
         },
         "argument_exact_match": {
@@ -405,9 +405,9 @@
           "n": 81
         },
         "tool_selection_accuracy": {
-          "value": 0.0988,
-          "ci_95_lower": 0.037,
-          "ci_95_upper": 0.1605,
+          "value": 0.0741,
+          "ci_95_lower": 0.0247,
+          "ci_95_upper": 0.1358,
           "n": 81
         },
         "argument_exact_match": {
@@ -440,6 +440,6 @@
     "split_count": 756,
     "split_hash": "a42ed75f679e9f0d"
   },
-  "duration_seconds": 105.547,
+  "duration_seconds": 40.047,
   "extra": {}
 }

@@ -857,68 +857,136 @@ def generate_augmented_dataset(
             else:
                 train.extend(tid_to_examples[tid])
 
-    # ── v2 eval set (separate, no overlap) ──────────────────
+    # ── v2 eval set (contract-change eval) ────────────────────
+    # Uses the COMBINED v1+v2 catalog so old tool names are traps.
+    # Includes: single v2 calls, multi-step, v1-language→v2-tool traps,
+    # and unchanged commerce tools mixed in.
     v2_eval: list[TrainingExample] = []
-    v2_eval_seed = seed + 10000  # different seed for eval
+    v2_eval_seed = seed + 10000
     v2_rng = random.Random(v2_eval_seed)
+
+    # Combined catalog: v1 incident tools + v2 incident tools + commerce
+    # This means create_ticket AND create_incident both appear — the model
+    # must pick the v2 tool, not the v1 trap.
+    trap_catalog = v1_tools + v2_tools + commerce_tools
 
     for i in range(target_v2_eval):
         iid = _incident_id(v2_rng)
+        pid = _product_id(v2_rng)
         priority = v2_rng.choice(PRIORITIES_V2)
         team = v2_rng.choice(TEAMS)
         title = v2_rng.choice(INCIDENT_TITLES)
         person = v2_rng.choice(PEOPLE)
         body = v2_rng.choice(COMMENT_BODIES)
-        ve_choice = v2_rng.randint(0, 5)
+        sev = v2_rng.choice(SEVERITIES_V1)
+        ve_choice = v2_rng.randint(0, 11)
 
         if ve_choice == 0:
+            # Single v2 call with trap catalog
             phrase = v2_rng.choice(CREATE_INCIDENT_PHRASES).format(
                 priority=priority, title=title, team=team
             )
-            calls = [
-                ToolCall(
-                    tool_name="create_incident",
-                    arguments={"title": title, "priority": priority, "team": team},
-                )
-            ]
+            calls = [ToolCall(tool_name="create_incident", arguments={
+                "title": title, "priority": priority, "team": team,
+            })]
+            cat = ExampleCategory.SCHEMA_EVOLUTION
         elif ve_choice == 1:
+            # V1 language → v2 tool (hard negative trap)
+            phrase = f"Create a {sev} ticket for '{title}'"
+            calls = [ToolCall(tool_name="create_incident", arguments={
+                "title": title, "priority": priority, "team": team,
+            })]
+            cat = ExampleCategory.HARD_NEGATIVE
+        elif ve_choice == 2:
+            # V1 language "add comment" → v2 add_timeline_entry
+            phrase = f"Add a comment to {iid}: '{body}' by {person}"
+            calls = [ToolCall(tool_name="add_timeline_entry", arguments={
+                "incident_id": iid, "author": person, "message": body,
+            })]
+            cat = ExampleCategory.HARD_NEGATIVE
+        elif ve_choice == 3:
+            # V1 "resolve ticket" → v2 resolve_incident
+            phrase = f"Resolve ticket {iid}"
+            calls = [ToolCall(tool_name="resolve_incident", arguments={
+                "incident_id": iid,
+            })]
+            cat = ExampleCategory.HARD_NEGATIVE
+        elif ve_choice == 4:
+            # Multi-step: create incident then add timeline
+            phrase = f"Create a {priority} incident titled '{title}' for {team}, then add a note '{body}' by {person}"
+            calls = [
+                ToolCall(tool_name="create_incident", arguments={
+                    "title": title, "priority": priority, "team": team,
+                }),
+                ToolCall(tool_name="add_timeline_entry", arguments={
+                    "incident_id": "{prev.id}", "author": person, "message": body,
+                }),
+            ]
+            cat = ExampleCategory.SEQUENTIAL_MULTI
+        elif ve_choice == 5:
+            # Multi-step: escalate then resolve
+            target_team = v2_rng.choice([t for t in TEAMS if t != team])
+            phrase = f"Escalate {iid} to {target_team} and then resolve it"
+            calls = [
+                ToolCall(tool_name="escalate_incident", arguments={
+                    "incident_id": iid, "target_team": target_team,
+                }),
+                ToolCall(tool_name="resolve_incident", arguments={
+                    "incident_id": iid,
+                }),
+            ]
+            cat = ExampleCategory.SEQUENTIAL_MULTI
+        elif ve_choice == 6:
+            # Single v2: get incident (with v1 get_ticket as trap)
             phrase = f"Get incident {iid}"
             calls = [ToolCall(tool_name="get_incident", arguments={"incident_id": iid})]
-        elif ve_choice == 2:
-            phrase = f"List incidents for the {team} team"
+            cat = ExampleCategory.SCHEMA_EVOLUTION
+        elif ve_choice == 7:
+            # Single v2: list by team
+            phrase = f"List all incidents for the {team} team"
             calls = [ToolCall(tool_name="list_incidents", arguments={"team": team})]
-        elif ve_choice == 3:
+            cat = ExampleCategory.SCHEMA_EVOLUTION
+        elif ve_choice == 8:
+            # Cross-domain: v2 incident + commerce in same catalog
+            phrase = f"Check stock for {pid} and also get incident {iid}"
+            calls = [
+                ToolCall(tool_name="check_stock", arguments={"product_id": pid}),
+                ToolCall(tool_name="get_incident", arguments={"incident_id": iid}),
+            ]
+            cat = ExampleCategory.PARALLEL
+        elif ve_choice == 9:
+            # V1 "list open tickets" → v2 list_incidents with status
+            phrase = "List all open tickets"
+            calls = [ToolCall(tool_name="list_incidents", arguments={"status": "detected"})]
+            cat = ExampleCategory.HARD_NEGATIVE
+        elif ve_choice == 10:
+            # Escalate (new v2 operation, no v1 equivalent)
             target_team = v2_rng.choice([t for t in TEAMS if t != team])
-            phrase = f"Escalate {iid} to the {target_team} team"
-            calls = [
-                ToolCall(
-                    tool_name="escalate_incident",
-                    arguments={"incident_id": iid, "target_team": target_team},
-                )
-            ]
-        elif ve_choice == 4:
-            phrase = f"Add timeline entry to {iid}: '{body}' by {person}"
-            calls = [
-                ToolCall(
-                    tool_name="add_timeline_entry",
-                    arguments={"incident_id": iid, "author": person, "message": body},
-                )
-            ]
+            phrase = v2_rng.choice(ESCALATE_PHRASES).format(id=iid, team=target_team)
+            calls = [ToolCall(tool_name="escalate_incident", arguments={
+                "incident_id": iid, "target_team": target_team,
+            })]
+            cat = ExampleCategory.SCHEMA_EVOLUTION
         else:
-            phrase = f"Resolve incident {iid}"
-            calls = [ToolCall(tool_name="resolve_incident", arguments={"incident_id": iid})]
+            # Resolve + postmortem multi-step
+            phrase = f"Resolve incident {iid} and start the postmortem"
+            calls = [
+                ToolCall(tool_name="resolve_incident", arguments={"incident_id": iid}),
+                ToolCall(tool_name="start_postmortem", arguments={"incident_id": iid}),
+            ]
+            cat = ExampleCategory.SEQUENTIAL_MULTI
 
         v2_eval.append(
             TrainingExample(
                 id=_make_id("v2e", f"{v2_eval_seed}_{i}_{phrase[:20]}"),
-                category=ExampleCategory.SCHEMA_EVOLUTION,
+                category=cat,
                 domain="incident_v2",
                 user_request=phrase,
-                tool_catalog=v2_tools,
+                tool_catalog=trap_catalog,
                 expected_calls=calls,
                 template_id=f"v2_eval_{ve_choice}_{i}",
-                difficulty="medium",
-                tags=["v2_eval", "incident_v2"],
+                difficulty="hard",
+                tags=["v2_eval", "contract_change"],
             )
         )
 
