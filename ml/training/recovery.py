@@ -32,208 +32,283 @@ def get_v1_v2_diff() -> BreakingChangeReport:
 def generate_v2_targeted_data(
     diff_report: BreakingChangeReport,
     seed: int = 42,
+    target_size: int = 550,
 ) -> list[TrainingExample]:
-    """Generate targeted v2 training data based on the contract diff.
+    """Generate 400+ targeted v2 training examples from the contract diff.
 
-    For each breaking change, generate examples that:
-    - Use the new tool name/params correctly
-    - Include hard negatives using the OLD tool names (to teach the model not to use them)
+    Covers every changed tool with parametric entity/phrasing variation.
+    Templates are DISJOINT from the v2_test eval set (which uses ve_choice 0-11).
+    Training templates use vt_choice 0-9 with different phrasing pools.
+
+    ~60% positive v2 single-tool calls
+    ~20% hard negatives (v1 language → v2 tools)
+    ~20% multi-step tasks touching changed tools
     """
+    import hashlib
+    import random
+
+    rng = random.Random(seed + 5000)  # different seed from v2_eval
     v2_tools = incident_v2_tools()
     v1_tools = incident_v1_tools()
-    # Combined catalog with v1 tools as traps — the model must learn to
-    # pick v2 tools even when v1 tools are available
     trap_catalog = v1_tools + v2_tools
     examples: list[TrainingExample] = []
-    idx = 0
 
-    # Generate positive examples for v2 tools
-    v2_templates: list[dict[str, Any]] = [
-        {
-            "request": "Create a P1 incident titled 'Service outage' for the platform team",
-            "calls": [
+    # Entity pools (shared with augmentor but different template IDs)
+    titles = [
+        "Database connection timeout",
+        "Service health check failing",
+        "Deployment pipeline stuck",
+        "Memory spike on prod",
+        "Certificate renewal overdue",
+        "API gateway 502 errors",
+        "Cache invalidation backlog",
+        "Queue consumer lag critical",
+        "DNS propagation delay",
+        "Auth token refresh failure",
+        "Log ingestion pipeline down",
+        "Kubernetes node NotReady",
+        "Data replication lag",
+        "Circuit breaker tripped on payments",
+        "Rate limit misconfiguration",
+    ]
+    people = ["alice", "bob", "charlie", "diana", "eve", "frank", "grace", "henry"]
+    teams = ["platform", "backend", "frontend", "sre", "security", "data", "mobile", "infra"]
+    priorities = ["P1", "P2", "P3", "P4"]
+    severities = ["sev1", "sev2", "sev3"]
+    bodies = [
+        "Investigating root cause",
+        "Hotfix deployed, monitoring",
+        "Escalating to on-call",
+        "Confirmed regression from latest deploy",
+        "Workaround in place",
+        "Rollback initiated",
+        "Waiting for upstream fix",
+        "Customer-facing impact confirmed",
+        "Mitigation applied",
+        "Post-incident review scheduled",
+    ]
+
+    def _iid() -> str:
+        return f"INC-{rng.randint(1, 50):04d}"
+
+    def _make_id(prefix: str, i: int, text: str) -> str:
+        raw = f"{prefix}_{seed}_{i}_{text[:20]}"
+        return f"{prefix}-{hashlib.md5(raw.encode()).hexdigest()[:8]}"
+
+    # ── Positive v2 single-tool (~60%) ──────────────────────
+    n_positive = int(target_size * 0.60)
+    for i in range(n_positive):
+        iid = _iid()
+        title = rng.choice(titles)
+        priority = rng.choice(priorities)
+        team = rng.choice(teams)
+        person = rng.choice(people)
+        body = rng.choice(bodies)
+        vt = rng.randint(0, 7)
+
+        if vt == 0:
+            phrase = f"Open a {priority} incident: '{title}' for {team}"
+            calls = [
                 ToolCall(
                     tool_name="create_incident",
-                    arguments={
-                        "title": "Service outage",
-                        "priority": "P1",
-                        "team": "platform",
-                    },
+                    arguments={"title": title, "priority": priority, "team": team},
                 )
-            ],
-            "template_id": "v2_create_incident_1",
-        },
-        {
-            "request": "Create a P2 incident for the backend team: 'Slow query performance'",
-            "calls": [
-                ToolCall(
-                    tool_name="create_incident",
-                    arguments={
-                        "title": "Slow query performance",
-                        "priority": "P2",
-                        "team": "backend",
-                    },
-                )
-            ],
-            "template_id": "v2_create_incident_2",
-        },
-        {
-            "request": "List all P1 incidents",
-            "calls": [ToolCall(tool_name="list_incidents", arguments={"priority": "P1"})],
-            "template_id": "v2_list_incidents_priority",
-        },
-        {
-            "request": "Update incident INC-0001 to P2 priority",
-            "calls": [
+            ]
+        elif vt == 1:
+            phrase = f"Look up incident {iid}"
+            calls = [ToolCall(tool_name="get_incident", arguments={"incident_id": iid})]
+        elif vt == 2:
+            phrase = f"Show all {team} team incidents"
+            calls = [ToolCall(tool_name="list_incidents", arguments={"team": team})]
+        elif vt == 3:
+            phrase = f"Change {iid} to {priority} priority"
+            calls = [
                 ToolCall(
                     tool_name="update_incident",
-                    arguments={
-                        "incident_id": "INC-0001",
-                        "priority": "P2",
-                    },
+                    arguments={"incident_id": iid, "priority": priority},
                 )
-            ],
-            "template_id": "v2_update_incident",
-        },
-        {
-            "request": "Escalate incident INC-0002 to the security team",
-            "calls": [
+            ]
+        elif vt == 4:
+            target_team = rng.choice([t for t in teams if t != team])
+            phrase = f"Hand off {iid} to the {target_team} team"
+            calls = [
                 ToolCall(
                     tool_name="escalate_incident",
-                    arguments={
-                        "incident_id": "INC-0002",
-                        "target_team": "security",
-                    },
+                    arguments={"incident_id": iid, "target_team": target_team},
                 )
-            ],
-            "template_id": "v2_escalate",
-        },
-        {
-            "request": "Resolve incident INC-0001",
-            "calls": [
-                ToolCall(
-                    tool_name="resolve_incident",
-                    arguments={
-                        "incident_id": "INC-0001",
-                    },
-                )
-            ],
-            "template_id": "v2_resolve",
-        },
-        {
-            "request": "Start a postmortem for INC-0001",
-            "calls": [
-                ToolCall(
-                    tool_name="start_postmortem",
-                    arguments={
-                        "incident_id": "INC-0001",
-                    },
-                )
-            ],
-            "template_id": "v2_postmortem",
-        },
-        {
-            "request": "Add a timeline entry to INC-0002: 'Root cause identified' by alice",
-            "calls": [
+            ]
+        elif vt == 5:
+            phrase = f"Mark {iid} as resolved"
+            calls = [ToolCall(tool_name="resolve_incident", arguments={"incident_id": iid})]
+        elif vt == 6:
+            phrase = f"Begin postmortem for {iid}"
+            calls = [ToolCall(tool_name="start_postmortem", arguments={"incident_id": iid})]
+        else:
+            phrase = f"Log on {iid} from {person}: '{body}'"
+            calls = [
                 ToolCall(
                     tool_name="add_timeline_entry",
-                    arguments={
-                        "incident_id": "INC-0002",
-                        "author": "alice",
-                        "message": "Root cause identified",
-                    },
+                    arguments={"incident_id": iid, "author": person, "message": body},
                 )
-            ],
-            "template_id": "v2_timeline",
-        },
-    ]
+            ]
 
-    for t in v2_templates:
         examples.append(
             TrainingExample(
-                id=f"v2-targeted-{idx:04d}",
+                id=_make_id("vt", i, phrase),
                 category=ExampleCategory.SCHEMA_EVOLUTION,
                 domain="incident_v2",
-                user_request=t["request"],
+                user_request=phrase,
                 tool_catalog=trap_catalog,
-                expected_calls=t["calls"],
-                template_id=t["template_id"],
+                expected_calls=calls,
+                template_id=f"vt_pos_{vt}_{i}",
                 difficulty="medium",
-                tags=["v2_targeted", "schema_evolution"],
+                tags=["v2_targeted", "positive"],
             )
         )
-        idx += 1
 
-    # Hard negatives: requests that SOUND like v1 but should use v2 tools
-    hard_neg_templates: list[dict[str, Any]] = [
-        {
-            "request": "Create a sev1 ticket for 'Database down'",
-            # Should use create_incident with P1, not create_ticket
-            "calls": [
+    # ── Hard negatives: v1 language → v2 tools (~20%) ───────
+    n_hard_neg = int(target_size * 0.20)
+    for i in range(n_hard_neg):
+        iid = _iid()
+        title = rng.choice(titles)
+        priority = rng.choice(priorities)
+        team = rng.choice(teams)
+        sev = rng.choice(severities)
+        person = rng.choice(people)
+        body = rng.choice(bodies)
+        hn = rng.randint(0, 5)
+
+        if hn == 0:
+            # "create ticket" → create_incident
+            phrase = f"Create a {sev} ticket titled '{title}'"
+            calls = [
                 ToolCall(
                     tool_name="create_incident",
-                    arguments={
-                        "title": "Database down",
-                        "priority": "P1",
-                        "team": "platform",
-                    },
+                    arguments={"title": title, "priority": priority, "team": team},
                 )
-            ],
-            "template_id": "hard_neg_v1_create_in_v2",
-        },
-        {
-            "request": "Add a comment to INC-0001: 'Working on fix' by bob",
-            # Should use add_timeline_entry, not add_comment
-            "calls": [
+            ]
+        elif hn == 1:
+            # "add comment" → add_timeline_entry
+            phrase = f"Comment on {iid} as {person}: '{body}'"
+            calls = [
                 ToolCall(
                     tool_name="add_timeline_entry",
-                    arguments={
-                        "incident_id": "INC-0001",
-                        "author": "bob",
-                        "message": "Working on fix",
-                    },
+                    arguments={"incident_id": iid, "author": person, "message": body},
                 )
-            ],
-            "template_id": "hard_neg_v1_comment_in_v2",
-        },
-        {
-            "request": "Resolve ticket INC-0001",
-            # Should use resolve_incident, not resolve_ticket
-            "calls": [
+            ]
+        elif hn == 2:
+            # "resolve ticket" → resolve_incident
+            phrase = f"Close out {iid} as resolved"
+            calls = [ToolCall(tool_name="resolve_incident", arguments={"incident_id": iid})]
+        elif hn == 3:
+            # "list tickets" → list_incidents
+            phrase = "Show me all open tickets"
+            calls = [ToolCall(tool_name="list_incidents", arguments={"status": "detected"})]
+        elif hn == 4:
+            # "get ticket" → get_incident
+            phrase = f"Pull up ticket {iid}"
+            calls = [ToolCall(tool_name="get_incident", arguments={"incident_id": iid})]
+        else:
+            # "update ticket" → update_incident
+            phrase = f"Change the severity of {iid} to {sev}"
+            calls = [
                 ToolCall(
-                    tool_name="resolve_incident",
-                    arguments={
-                        "incident_id": "INC-0001",
-                    },
+                    tool_name="update_incident",
+                    arguments={"incident_id": iid, "priority": priority},
                 )
-            ],
-            "template_id": "hard_neg_v1_resolve_in_v2",
-        },
-        {
-            "request": "List all open tickets",
-            # Should use list_incidents with status=detected, not list_tickets
-            "calls": [ToolCall(tool_name="list_incidents", arguments={"status": "detected"})],
-            "template_id": "hard_neg_v1_list_in_v2",
-        },
-    ]
+            ]
 
-    for t in hard_neg_templates:
         examples.append(
             TrainingExample(
-                id=f"v2-hardneg-{idx:04d}",
+                id=_make_id("vt_hn", i, phrase),
                 category=ExampleCategory.HARD_NEGATIVE,
                 domain="incident_v2",
-                user_request=t["request"],
+                user_request=phrase,
                 tool_catalog=trap_catalog,
-                expected_calls=t["calls"],
-                template_id=t["template_id"],
+                expected_calls=calls,
+                template_id=f"vt_hn_{hn}_{i}",
                 difficulty="hard",
-                tags=["v2_hard_negative", "schema_evolution"],
+                tags=["v2_targeted", "hard_negative"],
             )
         )
-        idx += 1
 
-    return examples
+    # ── Multi-step tasks touching changed tools (~20%) ──────
+    n_multi = target_size - n_positive - n_hard_neg
+    for i in range(n_multi):
+        iid = _iid()
+        title = rng.choice(titles)
+        priority = rng.choice(priorities)
+        team = rng.choice(teams)
+        person = rng.choice(people)
+        body = rng.choice(bodies)
+        target_team = rng.choice([t for t in teams if t != team])
+        ms = rng.randint(0, 3)
+
+        if ms == 0:
+            phrase = f"Create a {priority} incident '{title}' for {team} and add note '{body}' by {person}"
+            calls = [
+                ToolCall(
+                    tool_name="create_incident",
+                    arguments={"title": title, "priority": priority, "team": team},
+                ),
+                ToolCall(
+                    tool_name="add_timeline_entry",
+                    arguments={"incident_id": "{prev.id}", "author": person, "message": body},
+                ),
+            ]
+        elif ms == 1:
+            phrase = f"Escalate {iid} to {target_team} and resolve it"
+            calls = [
+                ToolCall(
+                    tool_name="escalate_incident",
+                    arguments={"incident_id": iid, "target_team": target_team},
+                ),
+                ToolCall(tool_name="resolve_incident", arguments={"incident_id": iid}),
+            ]
+        elif ms == 2:
+            phrase = f"Resolve {iid} then start the postmortem"
+            calls = [
+                ToolCall(tool_name="resolve_incident", arguments={"incident_id": iid}),
+                ToolCall(tool_name="start_postmortem", arguments={"incident_id": iid}),
+            ]
+        else:
+            phrase = f"Get {iid}, escalate to {target_team}, add note '{body}' by {person}"
+            calls = [
+                ToolCall(tool_name="get_incident", arguments={"incident_id": iid}),
+                ToolCall(
+                    tool_name="escalate_incident",
+                    arguments={"incident_id": iid, "target_team": target_team},
+                ),
+                ToolCall(
+                    tool_name="add_timeline_entry",
+                    arguments={"incident_id": iid, "author": person, "message": body},
+                ),
+            ]
+
+        examples.append(
+            TrainingExample(
+                id=_make_id("vt_ms", i, phrase),
+                category=ExampleCategory.SEQUENTIAL_MULTI,
+                domain="incident_v2",
+                user_request=phrase,
+                tool_catalog=trap_catalog,
+                expected_calls=calls,
+                template_id=f"vt_ms_{ms}_{i}",
+                difficulty="hard",
+                tags=["v2_targeted", "multi_step"],
+            )
+        )
+
+    # Exact dedup
+    seen: set[str] = set()
+    deduped: list[TrainingExample] = []
+    for ex in examples:
+        key = ex.user_request
+        if key not in seen:
+            seen.add(key)
+            deduped.append(ex)
+
+    return deduped
 
 
 def build_recovery_datasets(
@@ -256,11 +331,12 @@ def build_recovery_datasets(
     diff_report = get_v1_v2_diff()
     v2_targeted = generate_v2_targeted_data(diff_report, seed=seed)
 
-    # v2-only: all targeted v2 examples
+    # v2-only: all targeted v2 examples (400+)
     v2_only = v2_targeted
 
-    # v2+replay: v2 data + 50% of v1 incident data as replay buffer
-    replay_size = len(v1_incident_train) // 2
+    # v2+replay: v2 data + 30% of v1 incident data as replay buffer
+    v1_replay_fraction = 0.30
+    replay_size = int(len(v1_incident_train) * v1_replay_fraction)
     replay_buffer = v1_incident_train[:replay_size]
     v2_replay = v2_targeted + replay_buffer
 
@@ -268,7 +344,7 @@ def build_recovery_datasets(
     full_retrain = train_deduped + v2_targeted
 
     # Size assertions
-    assert len(v2_only) >= 10, f"v2_only too small: {len(v2_only)}"
+    assert len(v2_only) >= 400, f"v2_only too small: {len(v2_only)}, need 400+"
     assert len(v2_replay) > len(v2_only), (
         f"v2_replay ({len(v2_replay)}) must be larger than v2_only ({len(v2_only)})"
     )
@@ -280,9 +356,9 @@ def build_recovery_datasets(
         "full_retrain": full_retrain,
     }
 
-    # Log sizes
     for name, ds in result.items():
         print(f"  Recovery dataset '{name}': {len(ds)} examples")
+    print(f"  v1_replay_fraction: {v1_replay_fraction}, replay_buffer: {replay_size} v1 examples")
 
     return result
 

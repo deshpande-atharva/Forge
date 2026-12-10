@@ -86,14 +86,19 @@ def create_run_metadata(
     run_id: str,
     config: ForgeConfig,
     dataset_hash: str = "",
+    model_name: str | None = None,
 ) -> RunMetadata:
-    """Create metadata for a new run."""
+    """Create metadata for a new run.
+
+    model_name overrides config.model.name when the actual model differs
+    (e.g. Colab jobs using Qwen while config defaults to SmolLM2).
+    """
     return RunMetadata(
         run_id=run_id,
         git_sha=get_git_sha(),
         config_hash=config.config_hash(),
         seed=config.seed.global_seed,
-        model_name=config.model.name,
+        model_name=model_name or config.model.name,
         model_revision=config.model.revision,
         dataset_hash=dataset_hash,
         hardware=get_hardware_info(),
