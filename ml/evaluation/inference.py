@@ -41,9 +41,7 @@ class InferenceEngine:
 
         print(f"Loading {model_name} on {self.device} ({torch_dtype})...")
 
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            model_name, trust_remote_code=False
-        )
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=False)
         # Left-pad for batched generation
         self.tokenizer.padding_side = "left"
         if self.tokenizer.pad_token is None:
@@ -58,13 +56,12 @@ class InferenceEngine:
             load_kwargs["device_map"] = "cuda"
             load_kwargs["attn_implementation"] = "sdpa"
 
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_name, **load_kwargs
-        )
+        self.model = AutoModelForCausalLM.from_pretrained(model_name, **load_kwargs)
 
         # Load adapter if provided
         if adapter_path:
             from peft import PeftModel
+
             self.model = PeftModel.from_pretrained(self.model, adapter_path)
             print(f"  Loaded adapter from {adapter_path}")
 
@@ -91,9 +88,9 @@ class InferenceEngine:
         prompt = self.tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True
         )
-        inputs = self.tokenizer(
-            prompt, return_tensors="pt", truncation=True, max_length=512
-        ).to(self.device)
+        inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512).to(
+            self.device
+        )
 
         with torch.no_grad():
             outputs = self.model.generate(
@@ -104,7 +101,7 @@ class InferenceEngine:
                 eos_token_id=self.tokenizer.eos_token_id,
             )
 
-        generated = outputs[0][inputs["input_ids"].shape[1]:]
+        generated = outputs[0][inputs["input_ids"].shape[1] :]
         return self.tokenizer.decode(generated, skip_special_tokens=True).strip()
 
     def generate_batch(
@@ -121,13 +118,11 @@ class InferenceEngine:
         all_responses: list[str] = []
 
         for start in range(0, len(messages_list), batch_size):
-            chunk = messages_list[start: start + batch_size]
+            chunk = messages_list[start : start + batch_size]
 
             # Build prompts
             prompts = [
-                self.tokenizer.apply_chat_template(
-                    msgs, tokenize=False, add_generation_prompt=True
-                )
+                self.tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
                 for msgs in chunk
             ]
 
@@ -151,7 +146,7 @@ class InferenceEngine:
 
             # Decode each output, stripping the prompt+padding prefix
             for output in outputs:
-                generated = output[inputs["input_ids"].shape[1]:]
+                generated = output[inputs["input_ids"].shape[1] :]
                 text = self.tokenizer.decode(generated, skip_special_tokens=True).strip()
                 all_responses.append(text)
 

@@ -64,9 +64,7 @@ class TestBatchedInference:
 
         # Compare outputs
         for i, (s, b) in enumerate(zip(singles, batched)):
-            assert s == b, (
-                f"Example {i} mismatch:\n  single: {s[:100]!r}\n  batch:  {b[:100]!r}"
-            )
+            assert s == b, f"Example {i} mismatch:\n  single: {s[:100]!r}\n  batch:  {b[:100]!r}"
 
     def test_prompt_token_stats(self, engine: InferenceEngine, examples: list) -> None:
         messages_list = [_build_messages(ex) for ex in examples]
@@ -83,7 +81,9 @@ class TestParsing:
         assert parse_tool_calls("") == ([], "tool_call")
 
     def test_parse_valid_json(self) -> None:
-        calls, resp = parse_tool_calls('{"tool": "get_ticket", "arguments": {"ticket_id": "TKT-1"}}')
+        calls, resp = parse_tool_calls(
+            '{"tool": "get_ticket", "arguments": {"ticket_id": "TKT-1"}}'
+        )
         assert len(calls) == 1
         assert calls[0].tool_name == "get_ticket"
         assert resp == "tool_call"

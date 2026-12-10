@@ -164,9 +164,13 @@ class TestMetrics:
             domain="incident_v1",
             user_request="Resolve ticket TKT-0001",
             tool_catalog=incident_v1_tools(),
-            expected_calls=[ToolCall(tool_name="resolve_ticket", arguments={"ticket_id": "TKT-0001"})],
+            expected_calls=[
+                ToolCall(tool_name="resolve_ticket", arguments={"ticket_id": "TKT-0001"})
+            ],
         )
-        result = evaluate_example(example, [], "tool_call", raw_model_output="I would resolve the ticket")
+        result = evaluate_example(
+            example, [], "tool_call", raw_model_output="I would resolve the ticket"
+        )
         assert result.schema_valid == 0.0
 
     def test_unknown_tool_is_invalid(self) -> None:
