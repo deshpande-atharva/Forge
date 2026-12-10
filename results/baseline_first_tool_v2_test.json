@@ -1,7 +1,7 @@
 {
   "run_id": "baseline_first_tool_v2_test",
-  "timestamp": "2026-12-10T00:06:21.758517+00:00",
-  "git_sha": "2b266e6d61f0d94d3efb2a86a0e00729efa26211",
+  "timestamp": "2026-12-10T04:58:08.069710+00:00",
+  "git_sha": "1c6f8ce07d22398e30b9da186c63b70f6e0d8971",
   "config_hash": "978c595cae8b",
   "seed": 42,
   "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
@@ -212,7 +212,7 @@
     "split_count": 160,
     "split_hash": "8e58701a3648f3f9"
   },
-  "duration_seconds": 13.89,
+  "duration_seconds": 7.703,
   "extra": {
     "raw_records": [
       {

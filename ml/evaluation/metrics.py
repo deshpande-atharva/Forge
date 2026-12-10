@@ -112,14 +112,19 @@ def evaluate_example(
     else:
         result.argument_exact_match = 0.0
 
-    # Task success: execute and check all calls succeeded
+    # Task success: requires correct tools, correct arguments, AND successful execution.
+    # A call with placeholder args that the sandbox accepts must NOT count as success.
     if predicted_calls and result.schema_valid == 1.0:
         try:
             exec_results, _diffs = execute_sequence(example.domain, predicted_calls)
             result.execution_results = [r.model_dump() for r in exec_results]
             all_success = all(r.success for r in exec_results)
             result.task_success = (
-                1.0 if all_success and result.tool_selection_correct == 1.0 else 0.0
+                1.0
+                if all_success
+                and result.tool_selection_correct == 1.0
+                and result.argument_exact_match == 1.0
+                else 0.0
             )
         except Exception as e:
             result.error = str(e)

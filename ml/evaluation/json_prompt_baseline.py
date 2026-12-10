@@ -77,9 +77,20 @@ def json_prompt_predict_batch(
     batch_size: int = 16,
 ) -> list[tuple[list[ToolCall], str, str]]:
     """JSON-prompt: batched prediction."""
+    from ml.evaluation.inference import check_output_diversity
+
     engine = _get_engine()
     messages_list = [_build_json_prompt(ex) for ex in examples]
+
+    stats = engine.check_prompt_fits(messages_list)
+    if stats["truncated_count"] > 0:
+        raise RuntimeError(
+            f"{stats['truncated_count']}/{stats['count']} prompts truncated. Max: {stats['max']} tokens."
+        )
+
     responses = engine.generate_batch(messages_list, batch_size=batch_size)
+    check_output_diversity(responses)
+
     results = []
     for response in responses:
         calls, resp_type = _parse_json_response(response)

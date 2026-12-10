@@ -23,7 +23,6 @@ from ml.core.run_metadata import RunTimer, create_run_metadata
 from ml.core.seeding import seed_everything
 from ml.datasets.generator import compute_dataset_hash, generate_dataset
 from ml.datasets.models import TrainingExample
-from ml.datasets.splitter import split_by_template
 from ml.training.formatter import examples_to_dataset
 
 
@@ -86,8 +85,14 @@ def train_lora(
     config: ForgeConfig,
     output_dir: Path | None = None,
     max_steps: int | None = None,
+    train_data: list[Any] | None = None,
+    eval_data: list[Any] | None = None,
 ) -> dict[str, Any]:
     """Run LoRA SFT training.
+
+    If train_data/eval_data are provided (as lists of TrainingExample),
+    they override the default augmented dataset. Otherwise uses the full
+    augmented dataset.
 
     Returns a dict with training results and metrics.
     """
@@ -107,11 +112,31 @@ def train_lora(
     print(f"Trainable parameters: {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
 
     # Prepare data
-    dataset = generate_dataset(seed=config.seed.global_seed)
-    dataset_hash = compute_dataset_hash(dataset)
-    train_examples, eval_examples = split_by_template(dataset)
+    if train_data is not None and eval_data is not None:
+        train_examples = train_data
+        eval_examples = eval_data
+    else:
+        from ml.datasets.augmentor import generate_augmented_dataset
+        from ml.datasets.dedup import dedup_examples
+
+        train_raw, eval_raw, _v2_eval = generate_augmented_dataset(seed=config.seed.global_seed)
+        train_examples, _ = dedup_examples(train_raw)
+        eval_examples, _ = dedup_examples(eval_raw)
+
+    seed_dataset = generate_dataset(seed=config.seed.global_seed)
+    dataset_hash = compute_dataset_hash(seed_dataset)
+
     train_dataset = prepare_dataset(train_examples, tokenizer)
     eval_dataset = prepare_dataset(eval_examples, tokenizer)
+
+    # Compute epochs
+    effective_batch = config.training.batch_size * config.training.gradient_accumulation_steps
+    steps_per_epoch = max(1, len(train_examples) // effective_batch)
+    actual_epochs = (steps or config.training.max_steps) / steps_per_epoch
+    print(
+        f"Training: {len(train_examples)} examples, {steps_per_epoch} steps/epoch, "
+        f"{steps} steps = {actual_epochs:.1f} epochs"
+    )
 
     # Training config — completion_only_loss masks everything except the
     # assistant turn so the model only learns to generate tool calls.
@@ -157,6 +182,8 @@ def train_lora(
     metrics = {
         "train_loss": train_result.training_loss,
         "train_steps": train_result.global_step,
+        "epochs": round(actual_epochs, 2),
+        "steps_per_epoch": steps_per_epoch,
         "trainable_params": trainable,
         "total_params": total,
         "trainable_pct": round(100 * trainable / total, 2),
@@ -164,6 +191,7 @@ def train_lora(
         "eval_size": len(eval_examples),
         "dataset_hash": dataset_hash,
         "adapter_dir": str(adapter_dir),
+        "model_name": config.model.name,
     }
 
     # Eval metrics

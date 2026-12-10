@@ -1,7 +1,7 @@
 {
   "run_id": "baseline_random_v2_test",
-  "timestamp": "2026-12-10T00:04:50.849928+00:00",
-  "git_sha": "2b266e6d61f0d94d3efb2a86a0e00729efa26211",
+  "timestamp": "2026-12-10T04:57:16.234422+00:00",
+  "git_sha": "1c6f8ce07d22398e30b9da186c63b70f6e0d8971",
   "config_hash": "978c595cae8b",
   "seed": 42,
   "model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
@@ -24,9 +24,9 @@
         "n": 160
       },
       "tool_selection_accuracy": {
-        "value": 0.0187,
+        "value": 0.0125,
         "ci_95_lower": 0.0,
-        "ci_95_upper": 0.0437,
+        "ci_95_upper": 0.0312,
         "n": 160
       },
       "argument_exact_match": {
@@ -36,9 +36,9 @@
         "n": 160
       },
       "task_success": {
-        "value": 0.0063,
+        "value": 0.0,
         "ci_95_lower": 0.0,
-        "ci_95_upper": 0.0187,
+        "ci_95_upper": 0.0,
         "n": 160
       },
       "hallucinated_call_rate": {
@@ -139,9 +139,9 @@
           "n": 51
         },
         "tool_selection_accuracy": {
-          "value": 0.0588,
+          "value": 0.0196,
           "ci_95_lower": 0.0,
-          "ci_95_upper": 0.1373,
+          "ci_95_upper": 0.0588,
           "n": 51
         },
         "argument_exact_match": {
@@ -151,9 +151,9 @@
           "n": 51
         },
         "task_success": {
-          "value": 0.0196,
+          "value": 0.0,
           "ci_95_lower": 0.0,
-          "ci_95_upper": 0.0588,
+          "ci_95_upper": 0.0,
           "n": 51
         },
         "hallucinated_call_rate": {
@@ -177,9 +177,9 @@
           "n": 53
         },
         "tool_selection_accuracy": {
-          "value": 0.0,
+          "value": 0.0189,
           "ci_95_lower": 0.0,
-          "ci_95_upper": 0.0,
+          "ci_95_upper": 0.0566,
           "n": 53
         },
         "argument_exact_match": {
@@ -212,7 +212,7 @@
     "split_count": 160,
     "split_hash": "8e58701a3648f3f9"
   },
-  "duration_seconds": 14.703,
+  "duration_seconds": 8.203,
   "extra": {
     "raw_records": [
       {
@@ -229,7 +229,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -243,10 +243,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -265,7 +265,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_product",
+            "tool_name": "add_timeline_entry",
             "arguments": {}
           }
         ],
@@ -280,10 +280,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_product",
+            "tool_name": "add_timeline_entry",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_product"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -302,7 +302,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "list_timeline",
             "arguments": {}
           }
         ],
@@ -326,65 +326,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "list_timeline",
+            "success": false,
+            "result": null,
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -403,7 +348,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_ticket",
+            "tool_name": "deliver_order",
             "arguments": {}
           }
         ],
@@ -423,10 +368,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_ticket",
+            "tool_name": "deliver_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: resolve_ticket"
+            "error": "Unknown tool: deliver_order"
           }
         ],
         "error": null
@@ -445,7 +390,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_product",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -465,10 +410,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_product",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_product"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -487,7 +432,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "add_timeline_entry",
             "arguments": {}
           }
         ],
@@ -503,10 +448,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "add_timeline_entry",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -525,7 +470,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -546,10 +491,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -568,7 +513,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -582,7 +527,7 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
             "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
@@ -604,7 +549,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "ship_order",
             "arguments": {}
           }
         ],
@@ -618,10 +563,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "ship_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_orders"
+            "error": "Unknown tool: ship_order"
           }
         ],
         "error": null
@@ -640,7 +585,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -661,10 +606,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -683,7 +628,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "create_product",
             "arguments": {}
           }
         ],
@@ -704,10 +649,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "create_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: create_product"
           }
         ],
         "error": null
@@ -726,7 +671,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "get_order",
             "arguments": {}
           }
         ],
@@ -742,10 +687,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "get_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: get_order"
           }
         ],
         "error": null
@@ -764,7 +709,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "close_ticket",
             "arguments": {}
           }
         ],
@@ -780,10 +725,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "close_ticket",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: close_ticket"
           }
         ],
         "error": null
@@ -802,7 +747,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "ship_order",
             "arguments": {}
           }
         ],
@@ -816,10 +761,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "ship_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_orders"
+            "error": "Unknown tool: ship_order"
           }
         ],
         "error": null
@@ -829,7 +774,7 @@
         "category": "hard_negative",
         "domain": "incident_v2",
         "schema_valid": 1.0,
-        "tool_selection_correct": 1.0,
+        "tool_selection_correct": 0.0,
         "argument_exact_match": 0.0,
         "task_success": 0.0,
         "hallucinated_call": 0.0,
@@ -838,7 +783,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "get_customer",
             "arguments": {}
           }
         ],
@@ -854,10 +799,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "get_customer",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: get_customer"
           }
         ],
         "error": null
@@ -876,7 +821,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "check_stock",
             "arguments": {}
           }
         ],
@@ -896,10 +841,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "check_stock",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: check_stock"
           }
         ],
         "error": null
@@ -918,7 +863,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "deliver_order",
             "arguments": {}
           }
         ],
@@ -938,10 +883,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "deliver_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: deliver_order"
           }
         ],
         "error": null
@@ -960,7 +905,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "search_products",
+            "tool_name": "create_ticket",
             "arguments": {}
           }
         ],
@@ -974,10 +919,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "search_products",
+            "tool_name": "create_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: search_products"
+            "error": "Unknown tool: create_ticket"
           }
         ],
         "error": null
@@ -996,7 +941,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_incident",
+            "tool_name": "list_comments",
             "arguments": {}
           }
         ],
@@ -1016,10 +961,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_incident",
+            "tool_name": "list_comments",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: list_comments"
           }
         ],
         "error": null
@@ -1038,7 +983,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "ship_order",
             "arguments": {}
           }
         ],
@@ -1052,10 +997,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "ship_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: confirm_order"
+            "error": "Unknown tool: ship_order"
           }
         ],
         "error": null
@@ -1074,7 +1019,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "get_ticket",
             "arguments": {}
           }
         ],
@@ -1088,10 +1033,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "get_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_orders"
+            "error": "Unknown tool: get_ticket"
           }
         ],
         "error": null
@@ -1110,7 +1055,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "ship_order",
             "arguments": {}
           }
         ],
@@ -1126,10 +1071,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "ship_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: ship_order"
           }
         ],
         "error": null
@@ -1148,7 +1093,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_ticket",
             "arguments": {}
           }
         ],
@@ -1162,10 +1107,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_product"
+            "error": "Unknown tool: get_ticket"
           }
         ],
         "error": null
@@ -1184,7 +1129,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_comments",
+            "tool_name": "list_timeline",
             "arguments": {}
           }
         ],
@@ -1198,10 +1143,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_comments",
+            "tool_name": "list_timeline",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_comments"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -1220,7 +1165,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "create_product",
             "arguments": {}
           }
         ],
@@ -1236,10 +1181,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "create_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: create_product"
           }
         ],
         "error": null
@@ -1258,7 +1203,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "search_products",
             "arguments": {}
           }
         ],
@@ -1274,10 +1219,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "search_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "Unknown tool: search_products"
           }
         ],
         "error": null
@@ -1296,7 +1241,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_incident",
+            "tool_name": "add_comment",
             "arguments": {}
           }
         ],
@@ -1310,10 +1255,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_incident",
+            "tool_name": "add_comment",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: add_comment"
           }
         ],
         "error": null
@@ -1332,7 +1277,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -1347,10 +1292,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -1369,7 +1314,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -1383,10 +1328,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -1405,7 +1350,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -1419,10 +1364,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -1441,7 +1386,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -1461,10 +1406,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: close_ticket"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -1483,7 +1428,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_order",
             "arguments": {}
           }
         ],
@@ -1497,10 +1442,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_product"
+            "error": "Unknown tool: get_order"
           }
         ],
         "error": null
@@ -1519,7 +1464,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "ship_order",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -1539,10 +1484,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "ship_order",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: ship_order"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -1561,7 +1506,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "get_incident",
             "arguments": {}
           }
         ],
@@ -1581,10 +1526,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "get_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: close_ticket"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -1603,7 +1548,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -1618,65 +1563,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "start_postmortem",
+            "success": false,
+            "result": null,
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -1695,7 +1585,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -1711,65 +1601,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "start_postmortem",
+            "success": false,
+            "result": null,
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -1788,7 +1623,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "update_ticket",
             "arguments": {}
           }
         ],
@@ -1808,10 +1643,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "update_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: update_ticket"
           }
         ],
         "error": null
@@ -1830,7 +1665,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_product",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -1844,10 +1679,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_product",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_product"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -1866,7 +1701,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "list_customers",
             "arguments": {}
           }
         ],
@@ -1890,10 +1725,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "list_customers",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "Unknown tool: list_customers"
           }
         ],
         "error": null
@@ -1912,7 +1747,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -1932,10 +1767,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: check_stock"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -1954,7 +1789,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "close_ticket",
             "arguments": {}
           }
         ],
@@ -1978,10 +1813,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "close_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: close_ticket"
           }
         ],
         "error": null
@@ -2000,7 +1835,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_incident",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -2014,10 +1849,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_incident",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -2036,7 +1871,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "get_product",
             "arguments": {}
           }
         ],
@@ -2057,10 +1892,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "get_product",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: get_product"
           }
         ],
         "error": null
@@ -2079,7 +1914,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -2099,10 +1934,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -2121,7 +1956,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "get_order",
             "arguments": {}
           }
         ],
@@ -2137,10 +1972,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "get_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: close_ticket"
+            "error": "Unknown tool: get_order"
           }
         ],
         "error": null
@@ -2159,7 +1994,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_comment",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -2179,10 +2014,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_comment",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: add_comment"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -2201,7 +2036,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -2221,10 +2056,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: deliver_order"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -2243,7 +2078,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_order",
+            "tool_name": "get_ticket",
             "arguments": {}
           }
         ],
@@ -2259,10 +2094,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_order",
+            "tool_name": "get_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_order"
+            "error": "Unknown tool: get_ticket"
           }
         ],
         "error": null
@@ -2281,7 +2116,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "create_incident",
             "arguments": {}
           }
         ],
@@ -2295,10 +2130,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "create_incident",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -2317,7 +2152,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_incident",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -2331,10 +2166,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_incident",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -2353,7 +2188,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "get_customer",
             "arguments": {}
           }
         ],
@@ -2377,10 +2212,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "get_customer",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: get_customer"
           }
         ],
         "error": null
@@ -2399,7 +2234,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_incident",
+            "tool_name": "create_product",
             "arguments": {}
           }
         ],
@@ -2413,10 +2248,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_incident",
+            "tool_name": "create_product",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: create_product"
           }
         ],
         "error": null
@@ -2435,7 +2270,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_customer",
             "arguments": {}
           }
         ],
@@ -2455,10 +2290,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_customer",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: create_customer"
           }
         ],
         "error": null
@@ -2477,7 +2312,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "create_product",
             "arguments": {}
           }
         ],
@@ -2497,10 +2332,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "create_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: deliver_order"
+            "error": "Unknown tool: create_product"
           }
         ],
         "error": null
@@ -2519,7 +2354,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "ship_order",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -2539,10 +2374,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "ship_order",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: ship_order"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -2561,7 +2396,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -2575,10 +2410,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -2597,7 +2432,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -2618,10 +2453,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -2640,7 +2475,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "add_timeline_entry",
             "arguments": {}
           }
         ],
@@ -2654,10 +2489,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "add_timeline_entry",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -2676,7 +2511,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -2692,10 +2527,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_customers"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -2714,7 +2549,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_ticket",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -2728,10 +2563,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_ticket",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: resolve_ticket"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -2786,7 +2621,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "list_orders",
             "arguments": {}
           }
         ],
@@ -2806,10 +2641,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "list_orders",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: list_orders"
           }
         ],
         "error": null
@@ -2828,7 +2663,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "create_ticket",
             "arguments": {}
           }
         ],
@@ -2842,10 +2677,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "create_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: confirm_order"
+            "error": "Unknown tool: create_ticket"
           }
         ],
         "error": null
@@ -2864,7 +2699,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_ticket",
+            "tool_name": "list_timeline",
             "arguments": {}
           }
         ],
@@ -2880,10 +2715,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_ticket",
+            "tool_name": "list_timeline",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_ticket"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -2902,7 +2737,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "list_tickets",
             "arguments": {}
           }
         ],
@@ -2923,10 +2758,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "list_tickets",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: list_tickets"
           }
         ],
         "error": null
@@ -2945,7 +2780,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_ticket",
             "arguments": {}
           }
         ],
@@ -2959,10 +2794,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_product"
+            "error": "Unknown tool: get_ticket"
           }
         ],
         "error": null
@@ -2981,7 +2816,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -3001,10 +2836,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: check_stock"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -3023,7 +2858,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "get_customer",
             "arguments": {}
           }
         ],
@@ -3037,10 +2872,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "get_customer",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_customer"
+            "error": "Unknown tool: get_customer"
           }
         ],
         "error": null
@@ -3050,16 +2885,16 @@
         "category": "hard_negative",
         "domain": "incident_v2",
         "schema_valid": 1.0,
-        "tool_selection_correct": 1.0,
+        "tool_selection_correct": 0.0,
         "argument_exact_match": 0.0,
-        "task_success": 1.0,
+        "task_success": 0.0,
         "hallucinated_call": 0.0,
         "clarification_correct": 0.0,
         "raw_model_output": "",
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -3073,65 +2908,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "cancel_order",
+            "success": false,
+            "result": null,
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -3150,7 +2930,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "search_products",
             "arguments": {}
           }
         ],
@@ -3174,10 +2954,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "search_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_customers"
+            "error": "Unknown tool: search_products"
           }
         ],
         "error": null
@@ -3196,7 +2976,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "update_ticket",
             "arguments": {}
           }
         ],
@@ -3216,10 +2996,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "update_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_orders"
+            "error": "Unknown tool: update_ticket"
           }
         ],
         "error": null
@@ -3238,7 +3018,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_comment",
+            "tool_name": "get_order",
             "arguments": {}
           }
         ],
@@ -3254,10 +3034,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_comment",
+            "tool_name": "get_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: add_comment"
+            "error": "Unknown tool: get_order"
           }
         ],
         "error": null
@@ -3276,7 +3056,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -3296,10 +3076,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -3318,7 +3098,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -3338,10 +3118,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: deliver_order"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -3406,7 +3186,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -3422,10 +3202,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -3444,7 +3224,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -3458,10 +3238,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_customer"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -3471,7 +3251,7 @@
         "category": "hard_negative",
         "domain": "incident_v2",
         "schema_valid": 1.0,
-        "tool_selection_correct": 0.0,
+        "tool_selection_correct": 1.0,
         "argument_exact_match": 0.0,
         "task_success": 0.0,
         "hallucinated_call": 0.0,
@@ -3480,7 +3260,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -3494,65 +3274,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "resolve_incident",
+            "success": false,
+            "result": null,
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -3571,7 +3296,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -3585,7 +3310,7 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
             "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
@@ -3607,7 +3332,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -3627,10 +3352,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -3649,7 +3374,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_incident",
+            "tool_name": "resolve_ticket",
             "arguments": {}
           }
         ],
@@ -3665,10 +3390,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_incident",
+            "tool_name": "resolve_ticket",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: resolve_ticket"
           }
         ],
         "error": null
@@ -3687,7 +3412,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_incident",
+            "tool_name": "list_comments",
             "arguments": {}
           }
         ],
@@ -3703,10 +3428,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_incident",
+            "tool_name": "list_comments",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: list_comments"
           }
         ],
         "error": null
@@ -3725,7 +3450,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "list_customers",
             "arguments": {}
           }
         ],
@@ -3739,10 +3464,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "list_customers",
             "success": false,
             "result": null,
-            "error": "Unknown tool: deliver_order"
+            "error": "Unknown tool: list_customers"
           }
         ],
         "error": null
@@ -3761,7 +3486,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "list_tickets",
             "arguments": {}
           }
         ],
@@ -3777,10 +3502,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "list_tickets",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: list_tickets"
           }
         ],
         "error": null
@@ -3790,7 +3515,7 @@
         "category": "hard_negative",
         "domain": "incident_v2",
         "schema_valid": 1.0,
-        "tool_selection_correct": 1.0,
+        "tool_selection_correct": 0.0,
         "argument_exact_match": 0.0,
         "task_success": 0.0,
         "hallucinated_call": 0.0,
@@ -3799,7 +3524,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "add_comment",
             "arguments": {}
           }
         ],
@@ -3815,10 +3540,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "add_comment",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: add_comment"
           }
         ],
         "error": null
@@ -3837,7 +3562,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -3851,10 +3576,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -3873,7 +3598,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_comments",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -3888,10 +3613,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_comments",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_comments"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -3910,7 +3635,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "list_tickets",
             "arguments": {}
           }
         ],
@@ -3926,10 +3651,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "list_tickets",
             "success": false,
             "result": null,
-            "error": "Unknown tool: check_stock"
+            "error": "Unknown tool: list_tickets"
           }
         ],
         "error": null
@@ -3948,7 +3673,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_incident",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -3963,7 +3688,7 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_incident",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
             "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
@@ -3985,7 +3710,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -4009,6 +3734,48 @@
         ],
         "execution_results": [
           {
+            "tool_name": "update_incident",
+            "success": false,
+            "result": null,
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+          }
+        ],
+        "error": null
+      },
+      {
+        "example_id": "v2e-a43b7bfe",
+        "category": "sequential_multi",
+        "domain": "incident_v2",
+        "schema_valid": 1.0,
+        "tool_selection_correct": 0.0,
+        "argument_exact_match": 0.0,
+        "task_success": 0.0,
+        "hallucinated_call": 0.0,
+        "clarification_correct": 0.0,
+        "raw_model_output": "",
+        "predicted_response_type": "tool_call",
+        "predicted_calls": [
+          {
+            "tool_name": "list_incidents",
+            "arguments": {}
+          }
+        ],
+        "expected_calls": [
+          {
+            "tool_name": "resolve_incident",
+            "arguments": {
+              "incident_id": "INC-0026"
+            }
+          },
+          {
+            "tool_name": "start_postmortem",
+            "arguments": {
+              "incident_id": "INC-0026"
+            }
+          }
+        ],
+        "execution_results": [
+          {
             "tool_name": "list_incidents",
             "success": true,
             "result": [
@@ -4073,48 +3840,6 @@
         "error": null
       },
       {
-        "example_id": "v2e-a43b7bfe",
-        "category": "sequential_multi",
-        "domain": "incident_v2",
-        "schema_valid": 1.0,
-        "tool_selection_correct": 0.0,
-        "argument_exact_match": 0.0,
-        "task_success": 0.0,
-        "hallucinated_call": 0.0,
-        "clarification_correct": 0.0,
-        "raw_model_output": "",
-        "predicted_response_type": "tool_call",
-        "predicted_calls": [
-          {
-            "tool_name": "update_product",
-            "arguments": {}
-          }
-        ],
-        "expected_calls": [
-          {
-            "tool_name": "resolve_incident",
-            "arguments": {
-              "incident_id": "INC-0026"
-            }
-          },
-          {
-            "tool_name": "start_postmortem",
-            "arguments": {
-              "incident_id": "INC-0026"
-            }
-          }
-        ],
-        "execution_results": [
-          {
-            "tool_name": "update_product",
-            "success": false,
-            "result": null,
-            "error": "Unknown tool: update_product"
-          }
-        ],
-        "error": null
-      },
-      {
         "example_id": "v2e-99fae4ae",
         "category": "schema_evolution",
         "domain": "incident_v2",
@@ -4128,7 +3853,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_ticket",
             "arguments": {}
           }
         ],
@@ -4142,10 +3867,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_incident",
+            "tool_name": "create_ticket",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: create_ticket"
           }
         ],
         "error": null
@@ -4164,7 +3889,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -4178,10 +3903,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "deliver_order",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: deliver_order"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -4200,7 +3925,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -4214,10 +3939,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: confirm_order"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -4278,7 +4003,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "list_orders",
             "arguments": {}
           }
         ],
@@ -4302,10 +4027,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "list_orders",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: list_orders"
           }
         ],
         "error": null
@@ -4324,7 +4049,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "get_incident",
             "arguments": {}
           }
         ],
@@ -4340,10 +4065,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_orders",
+            "tool_name": "get_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_orders"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -4362,7 +4087,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_ticket",
+            "tool_name": "get_product",
             "arguments": {}
           }
         ],
@@ -4382,10 +4107,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_ticket",
+            "tool_name": "get_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_ticket"
+            "error": "Unknown tool: get_product"
           }
         ],
         "error": null
@@ -4404,7 +4129,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "get_incident",
             "arguments": {}
           }
         ],
@@ -4419,65 +4144,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "get_incident",
+            "success": false,
+            "result": null,
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -4496,7 +4166,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "ship_order",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -4510,10 +4180,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "ship_order",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "Unknown tool: ship_order"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -4532,7 +4202,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "update_product",
             "arguments": {}
           }
         ],
@@ -4547,10 +4217,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "update_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_customer"
+            "error": "Unknown tool: update_product"
           }
         ],
         "error": null
@@ -4569,7 +4239,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_order",
+            "tool_name": "list_customers",
             "arguments": {}
           }
         ],
@@ -4590,10 +4260,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_order",
+            "tool_name": "list_customers",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_order"
+            "error": "Unknown tool: list_customers"
           }
         ],
         "error": null
@@ -4612,7 +4282,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_product",
+            "tool_name": "ship_order",
             "arguments": {}
           }
         ],
@@ -4628,10 +4298,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_product",
+            "tool_name": "ship_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_product"
+            "error": "Unknown tool: ship_order"
           }
         ],
         "error": null
@@ -4650,7 +4320,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "get_ticket",
             "arguments": {}
           }
         ],
@@ -4670,10 +4340,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "get_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: get_ticket"
           }
         ],
         "error": null
@@ -4692,7 +4362,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "list_products",
             "arguments": {}
           }
         ],
@@ -4706,10 +4376,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "list_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "Unknown tool: list_products"
           }
         ],
         "error": null
@@ -4728,7 +4398,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -4742,10 +4412,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_customers"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -4764,7 +4434,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "list_tickets",
             "arguments": {}
           }
         ],
@@ -4779,10 +4449,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "list_tickets",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "Unknown tool: list_tickets"
           }
         ],
         "error": null
@@ -4801,7 +4471,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "add_comment",
             "arguments": {}
           }
         ],
@@ -4821,10 +4491,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "add_comment",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: add_comment"
           }
         ],
         "error": null
@@ -4843,7 +4513,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "search_products",
             "arguments": {}
           }
         ],
@@ -4859,10 +4529,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "search_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: confirm_order"
+            "error": "Unknown tool: search_products"
           }
         ],
         "error": null
@@ -4872,7 +4542,7 @@
         "category": "schema_evolution",
         "domain": "incident_v2",
         "schema_valid": 1.0,
-        "tool_selection_correct": 0.0,
+        "tool_selection_correct": 1.0,
         "argument_exact_match": 0.0,
         "task_success": 0.0,
         "hallucinated_call": 0.0,
@@ -4881,7 +4551,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "create_incident",
             "arguments": {}
           }
         ],
@@ -4897,10 +4567,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "create_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: check_stock"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -4919,7 +4589,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -4935,10 +4605,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -4957,7 +4627,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "check_stock",
             "arguments": {}
           }
         ],
@@ -4981,65 +4651,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "check_stock",
+            "success": false,
+            "result": null,
+            "error": "Unknown tool: check_stock"
           }
         ],
         "error": null
@@ -5095,7 +4710,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "resolve_ticket",
             "arguments": {}
           }
         ],
@@ -5109,10 +4724,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "resolve_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: resolve_ticket"
           }
         ],
         "error": null
@@ -5131,7 +4746,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "list_timeline",
             "arguments": {}
           }
         ],
@@ -5145,10 +4760,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "list_timeline",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -5167,7 +4782,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "list_customers",
             "arguments": {}
           }
         ],
@@ -5187,10 +4802,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "list_customers",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_customer"
+            "error": "Unknown tool: list_customers"
           }
         ],
         "error": null
@@ -5209,7 +4824,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "list_products",
             "arguments": {}
           }
         ],
@@ -5230,10 +4845,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "list_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_customers"
+            "error": "Unknown tool: list_products"
           }
         ],
         "error": null
@@ -5252,7 +4867,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "create_product",
             "arguments": {}
           }
         ],
@@ -5266,10 +4881,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "create_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: check_stock"
+            "error": "Unknown tool: create_product"
           }
         ],
         "error": null
@@ -5288,7 +4903,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "deliver_order",
             "arguments": {}
           }
         ],
@@ -5304,10 +4919,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "deliver_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: deliver_order"
           }
         ],
         "error": null
@@ -5326,7 +4941,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "list_customers",
             "arguments": {}
           }
         ],
@@ -5340,10 +4955,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "list_customers",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_customer"
+            "error": "Unknown tool: list_customers"
           }
         ],
         "error": null
@@ -5362,7 +4977,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -5376,10 +4991,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "close_ticket",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: close_ticket"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -5398,7 +5013,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -5412,10 +5027,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: confirm_order"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -5434,7 +5049,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "create_ticket",
             "arguments": {}
           }
         ],
@@ -5450,10 +5065,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "create_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "Unknown tool: create_ticket"
           }
         ],
         "error": null
@@ -5472,7 +5087,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -5486,10 +5101,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_customer"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -5508,7 +5123,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "add_comment",
             "arguments": {}
           }
         ],
@@ -5522,10 +5137,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "add_comment",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: add_comment"
           }
         ],
         "error": null
@@ -5544,7 +5159,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "create_incident",
             "arguments": {}
           }
         ],
@@ -5559,10 +5174,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "create_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_customer"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -5581,7 +5196,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -5601,10 +5216,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -5623,7 +5238,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_incident",
             "arguments": {}
           }
         ],
@@ -5638,10 +5253,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_product",
+            "tool_name": "get_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_product"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -5660,7 +5275,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "update_product",
             "arguments": {}
           }
         ],
@@ -5681,10 +5296,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_customers",
+            "tool_name": "update_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_customers"
+            "error": "Unknown tool: update_product"
           }
         ],
         "error": null
@@ -5703,7 +5318,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "resolve_ticket",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -5719,10 +5334,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "resolve_ticket",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: resolve_ticket"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -5741,7 +5356,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_ticket",
+            "tool_name": "add_comment",
             "arguments": {}
           }
         ],
@@ -5761,10 +5376,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_ticket",
+            "tool_name": "add_comment",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_ticket"
+            "error": "Unknown tool: add_comment"
           }
         ],
         "error": null
@@ -5783,7 +5398,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_order",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -5798,10 +5413,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_order",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_order"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -5820,7 +5435,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "list_tickets",
             "arguments": {}
           }
         ],
@@ -5841,10 +5456,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "confirm_order",
+            "tool_name": "list_tickets",
             "success": false,
             "result": null,
-            "error": "Unknown tool: confirm_order"
+            "error": "Unknown tool: list_tickets"
           }
         ],
         "error": null
@@ -5863,7 +5478,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_comments",
+            "tool_name": "get_product",
             "arguments": {}
           }
         ],
@@ -5877,10 +5492,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_comments",
+            "tool_name": "get_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_comments"
+            "error": "Unknown tool: get_product"
           }
         ],
         "error": null
@@ -5899,7 +5514,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "search_products",
             "arguments": {}
           }
         ],
@@ -5913,10 +5528,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "search_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_customer"
+            "error": "Unknown tool: search_products"
           }
         ],
         "error": null
@@ -5935,7 +5550,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -5949,10 +5564,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -5971,7 +5586,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "update_ticket",
+            "tool_name": "resolve_ticket",
             "arguments": {}
           }
         ],
@@ -5985,10 +5600,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "update_ticket",
+            "tool_name": "resolve_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: update_ticket"
+            "error": "Unknown tool: resolve_ticket"
           }
         ],
         "error": null
@@ -6007,7 +5622,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "list_customers",
             "arguments": {}
           }
         ],
@@ -6027,10 +5642,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "list_customers",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "Unknown tool: list_customers"
           }
         ],
         "error": null
@@ -6049,7 +5664,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "get_ticket",
             "arguments": {}
           }
         ],
@@ -6063,10 +5678,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "get_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: get_ticket"
           }
         ],
         "error": null
@@ -6085,7 +5700,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -6106,10 +5721,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -6128,7 +5743,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "search_products",
+            "tool_name": "get_product",
             "arguments": {}
           }
         ],
@@ -6152,10 +5767,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "search_products",
+            "tool_name": "get_product",
             "success": false,
             "result": null,
-            "error": "Unknown tool: search_products"
+            "error": "Unknown tool: get_product"
           }
         ],
         "error": null
@@ -6174,7 +5789,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_order",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -6194,10 +5809,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_order",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_order"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -6216,7 +5831,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "resolve_incident",
             "arguments": {}
           }
         ],
@@ -6232,10 +5847,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "check_stock",
+            "tool_name": "resolve_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: check_stock"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -6254,7 +5869,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "list_tickets",
             "arguments": {}
           }
         ],
@@ -6270,10 +5885,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "cancel_order",
+            "tool_name": "list_tickets",
             "success": false,
             "result": null,
-            "error": "Unknown tool: cancel_order"
+            "error": "Unknown tool: list_tickets"
           }
         ],
         "error": null
@@ -6292,7 +5907,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_products",
+            "tool_name": "create_order",
             "arguments": {}
           }
         ],
@@ -6306,10 +5921,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_products",
+            "tool_name": "create_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_products"
+            "error": "Unknown tool: create_order"
           }
         ],
         "error": null
@@ -6328,7 +5943,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_incidents",
+            "tool_name": "add_timeline_entry",
             "arguments": {}
           }
         ],
@@ -6349,65 +5964,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_incidents",
-            "success": true,
-            "result": [
-              {
-                "id": "INC-0001",
-                "title": "Database connection pool exhausted",
-                "priority": "P1",
-                "team": "platform",
-                "status": "detected",
-                "assignee": "alice",
-                "created_at": "2026-01-15T10:00:00+00:00",
-                "updated_at": "2026-01-15T10:00:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "database",
-                  "critical"
-                ]
-              },
-              {
-                "id": "INC-0002",
-                "title": "Login page CSS broken on mobile",
-                "priority": "P3",
-                "team": "frontend",
-                "status": "investigating",
-                "assignee": "bob",
-                "created_at": "2026-01-15T10:01:00+00:00",
-                "updated_at": "2026-01-15T10:05:00+00:00",
-                "timeline": [
-                  {
-                    "id": "TL-0001",
-                    "incident_id": "INC-0002",
-                    "author": "bob",
-                    "message": "Reproduced on iPhone 14. Working on a fix.",
-                    "entry_type": "comment",
-                    "created_at": "2026-01-15T10:05:00+00:00"
-                  }
-                ],
-                "tags": [
-                  "frontend",
-                  "mobile"
-                ]
-              },
-              {
-                "id": "INC-0003",
-                "title": "API rate limiter not enforcing burst limits",
-                "priority": "P2",
-                "team": "platform",
-                "status": "detected",
-                "assignee": null,
-                "created_at": "2026-01-15T10:02:00+00:00",
-                "updated_at": "2026-01-15T10:02:00+00:00",
-                "timeline": [],
-                "tags": [
-                  "api",
-                  "rate-limiting"
-                ]
-              }
-            ],
-            "error": null
+            "tool_name": "add_timeline_entry",
+            "success": false,
+            "result": null,
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -6426,7 +5986,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_products",
+            "tool_name": "close_ticket",
             "arguments": {}
           }
         ],
@@ -6440,10 +6000,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_products",
+            "tool_name": "close_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: list_products"
+            "error": "Unknown tool: close_ticket"
           }
         ],
         "error": null
@@ -6462,7 +6022,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "cancel_order",
             "arguments": {}
           }
         ],
@@ -6482,10 +6042,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "cancel_order",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: cancel_order"
           }
         ],
         "error": null
@@ -6504,7 +6064,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_order",
+            "tool_name": "confirm_order",
             "arguments": {}
           }
         ],
@@ -6520,10 +6080,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_order",
+            "tool_name": "confirm_order",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_order"
+            "error": "Unknown tool: confirm_order"
           }
         ],
         "error": null
@@ -6542,7 +6102,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_product",
+            "tool_name": "list_products",
             "arguments": {}
           }
         ],
@@ -6556,10 +6116,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_product",
+            "tool_name": "list_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_product"
+            "error": "Unknown tool: list_products"
           }
         ],
         "error": null
@@ -6578,7 +6138,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "search_products",
             "arguments": {}
           }
         ],
@@ -6594,10 +6154,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_customer",
+            "tool_name": "search_products",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_customer"
+            "error": "Unknown tool: search_products"
           }
         ],
         "error": null
@@ -6616,7 +6176,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "update_product",
             "arguments": {}
           }
         ],
@@ -6630,10 +6190,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "update_product",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: update_product"
           }
         ],
         "error": null
@@ -6652,7 +6212,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "check_stock",
             "arguments": {}
           }
         ],
@@ -6668,10 +6228,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_ticket",
+            "tool_name": "check_stock",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_ticket"
+            "error": "Unknown tool: check_stock"
           }
         ],
         "error": null
@@ -6690,7 +6250,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_product",
+            "tool_name": "resolve_ticket",
             "arguments": {}
           }
         ],
@@ -6704,10 +6264,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_product",
+            "tool_name": "resolve_ticket",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_product"
+            "error": "Unknown tool: resolve_ticket"
           }
         ],
         "error": null
@@ -6726,7 +6286,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "start_postmortem",
             "arguments": {}
           }
         ],
@@ -6742,10 +6302,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "add_timeline_entry",
+            "tool_name": "start_postmortem",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
           }
         ],
         "error": null
@@ -6764,7 +6324,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "update_incident",
             "arguments": {}
           }
         ],
@@ -6778,10 +6338,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "escalate_incident",
+            "tool_name": "update_incident",
             "success": false,
             "result": null,
-            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -6800,7 +6360,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "update_product",
             "arguments": {}
           }
         ],
@@ -6816,10 +6376,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "list_timeline",
+            "tool_name": "update_product",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "Unknown tool: update_product"
           }
         ],
         "error": null
@@ -6838,7 +6398,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "add_timeline_entry",
             "arguments": {}
           }
         ],
@@ -6852,10 +6412,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "get_customer",
+            "tool_name": "add_timeline_entry",
             "success": false,
             "result": null,
-            "error": "Unknown tool: get_customer"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -6874,7 +6434,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "create_ticket",
+            "tool_name": "create_incident",
             "arguments": {}
           }
         ],
@@ -6888,10 +6448,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "create_ticket",
+            "tool_name": "create_incident",
             "success": false,
             "result": null,
-            "error": "Unknown tool: create_ticket"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null
@@ -6910,7 +6470,7 @@
         "predicted_response_type": "tool_call",
         "predicted_calls": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "escalate_incident",
             "arguments": {}
           }
         ],
@@ -6930,10 +6490,10 @@
         ],
         "execution_results": [
           {
-            "tool_name": "start_postmortem",
+            "tool_name": "escalate_incident",
             "success": false,
             "result": null,
-            "error": "HTTP 404: {\"detail\":\"Incident {incident_id} not found\"}"
+            "error": "HTTP 422: {\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"target_team\"],\"msg\":\"Field required\",\"input\":null}]}"
           }
         ],
         "error": null

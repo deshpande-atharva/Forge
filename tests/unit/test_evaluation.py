@@ -225,6 +225,36 @@ class TestMetrics:
         assert result.schema_valid == 0.0
         assert result.task_success == 0.0
 
+    def test_wrong_args_right_tool_is_not_success(self) -> None:
+        """Calling the right tool with wrong arguments must NOT be task_success=1."""
+        example = TrainingExample(
+            id="test-wrong-args",
+            category=ExampleCategory.SINGLE_TOOL,
+            domain="incident_v1",
+            user_request="Create a sev1 ticket titled 'Database outage'",
+            tool_catalog=incident_v1_tools(),
+            expected_calls=[
+                ToolCall(
+                    tool_name="create_ticket",
+                    arguments={"title": "Database outage", "severity": "sev1"},
+                )
+            ],
+        )
+        # Model calls the right tool but with placeholder args
+        result = evaluate_example(
+            example,
+            [
+                ToolCall(
+                    tool_name="create_ticket",
+                    arguments={"title": "Incident Title", "severity": "sev1"},
+                )
+            ],
+            "tool_call",
+        )
+        assert result.tool_selection_correct == 1.0
+        assert result.argument_exact_match == 0.0
+        assert result.task_success == 0.0, "Wrong args must not score task_success=1"
+
     def test_compute_metrics_aggregate(self) -> None:
         results = [
             EvalResult(

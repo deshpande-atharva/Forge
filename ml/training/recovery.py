@@ -18,9 +18,7 @@ from typing import Any
 from ml.contract_compiler.differ import diff_catalogs
 from ml.contract_compiler.models import BreakingChangeReport
 from ml.contract_compiler.normalizer import normalize_mcp_tools
-from ml.datasets.generator import generate_dataset
 from ml.datasets.models import ExampleCategory, ToolCall, TrainingExample
-from ml.datasets.splitter import split_by_template
 from services.sandbox.mcp_tools import incident_v1_tools, incident_v2_tools
 
 
@@ -243,32 +241,50 @@ def build_recovery_datasets(
 ) -> dict[str, list[TrainingExample]]:
     """Build the three recovery training datasets.
 
+    Uses the AUGMENTED dataset (3k+ examples), not the tiny seed dataset.
     Returns dict with keys: v2_only, v2_replay, full_retrain
     """
-    # Original v1 training data
-    all_data = generate_dataset(seed=seed)
-    v1_train, _v1_eval = split_by_template(all_data)
-    v1_incident_train = [ex for ex in v1_train if ex.domain == "incident_v1"]
+    from ml.datasets.augmentor import generate_augmented_dataset
+    from ml.datasets.dedup import dedup_examples
 
-    # Targeted v2 data
+    # Get the full augmented training data
+    train_raw, _eval_raw, _v2_eval = generate_augmented_dataset(seed=seed)
+    train_deduped, _ = dedup_examples(train_raw)
+    v1_incident_train = [ex for ex in train_deduped if ex.domain == "incident_v1"]
+
+    # Targeted v2 data with hard negatives
     diff_report = get_v1_v2_diff()
     v2_targeted = generate_v2_targeted_data(diff_report, seed=seed)
 
-    # v2-only: only the targeted v2 examples
+    # v2-only: all targeted v2 examples
     v2_only = v2_targeted
 
-    # v2+replay: v2 examples plus a replay buffer of v1 incident examples
-    replay_buffer = v1_incident_train[: len(v2_targeted)]  # roughly equal mix
+    # v2+replay: v2 data + 50% of v1 incident data as replay buffer
+    replay_size = len(v1_incident_train) // 2
+    replay_buffer = v1_incident_train[:replay_size]
     v2_replay = v2_targeted + replay_buffer
 
-    # full retrain: all v1 data plus v2 targeted
-    full_retrain = v1_train + v2_targeted
+    # full retrain: all deduped training data + v2 targeted
+    full_retrain = train_deduped + v2_targeted
 
-    return {
+    # Size assertions
+    assert len(v2_only) >= 10, f"v2_only too small: {len(v2_only)}"
+    assert len(v2_replay) > len(v2_only), (
+        f"v2_replay ({len(v2_replay)}) must be larger than v2_only ({len(v2_only)})"
+    )
+    assert len(full_retrain) > len(v2_replay), f"full_retrain ({len(full_retrain)}) must be largest"
+
+    result = {
         "v2_only": v2_only,
         "v2_replay": v2_replay,
         "full_retrain": full_retrain,
     }
+
+    # Log sizes
+    for name, ds in result.items():
+        print(f"  Recovery dataset '{name}': {len(ds)} examples")
+
+    return result
 
 
 def build_v2_eval_set() -> list[TrainingExample]:

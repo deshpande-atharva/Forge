@@ -9,7 +9,7 @@ import json
 import re
 
 from ml.datasets.models import ToolCall, TrainingExample
-from ml.evaluation.inference import InferenceEngine
+from ml.evaluation.inference import MAX_INPUT_TOKENS, InferenceEngine
 from ml.training.formatter import format_tool_catalog
 
 # Global engine, set by init_engine()
@@ -106,9 +106,25 @@ def zero_shot_predict_batch(
     batch_size: int = 16,
 ) -> list[tuple[list[ToolCall], str, str]]:
     """Zero-shot: batched prediction for speed."""
+    from ml.evaluation.inference import check_output_diversity
+
     engine = get_engine()
     messages_list = [_build_messages(ex) for ex in examples]
+
+    # Pre-flight: check prompts fit
+    stats = engine.check_prompt_fits(messages_list)
+    if stats["truncated_count"] > 0:
+        raise RuntimeError(
+            f"{stats['truncated_count']}/{stats['count']} prompts exceed "
+            f"{MAX_INPUT_TOKENS} tokens and would be truncated. "
+            f"Max prompt: {stats['max']} tokens."
+        )
+
     responses = engine.generate_batch(messages_list, batch_size=batch_size)
+
+    # Post-flight: check output diversity
+    check_output_diversity(responses)
+
     results = []
     for response in responses:
         calls, resp_type = parse_tool_calls(response)

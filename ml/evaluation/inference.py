@@ -10,14 +10,17 @@ from typing import Any
 
 import torch
 
+# Max input tokens. Must fit the longest prompt (v2_test ~1409 tokens).
+# Qwen2.5-0.5B supports 32k; SmolLM2-135M supports 2048.
+MAX_INPUT_TOKENS = 2048
+
+# If more than this fraction of outputs in a batch are identical,
+# something is wrong (truncation, degenerate generation).
+DUPLICATE_OUTPUT_ABORT_THRESHOLD = 0.05
+
 
 class InferenceEngine:
-    """Batched inference engine with proper GPU support.
-
-    Usage:
-        engine = InferenceEngine("Qwen/Qwen2.5-0.5B-Instruct")
-        outputs = engine.generate_batch(prompts, max_new_tokens=128)
-    """
+    """Batched inference engine with proper GPU support."""
 
     def __init__(
         self,
@@ -31,7 +34,6 @@ class InferenceEngine:
         self.model_name = model_name
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
-        # Resolve dtype
         if dtype == "auto":
             torch_dtype = torch.float16 if self.device == "cuda" else torch.float32
         elif dtype == "float16":
@@ -42,7 +44,6 @@ class InferenceEngine:
         print(f"Loading {model_name} on {self.device} ({torch_dtype})...")
 
         self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=False)
-        # Left-pad for batched generation
         self.tokenizer.padding_side = "left"
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
@@ -58,7 +59,6 @@ class InferenceEngine:
 
         self.model = AutoModelForCausalLM.from_pretrained(model_name, **load_kwargs)
 
-        # Load adapter if provided
         if adapter_path:
             from peft import PeftModel
 
@@ -67,11 +67,9 @@ class InferenceEngine:
 
         self.model.eval()
 
-        # Move to device if not already there (device_map handles CUDA)
         if self.device == "cpu":
             self.model = self.model.to("cpu")
 
-        # Verify device
         param_device = str(next(self.model.parameters()).device)
         assert self.device in param_device, (
             f"Model on {param_device}, expected {self.device}. "
@@ -79,18 +77,29 @@ class InferenceEngine:
         )
         print(f"  Model on {param_device}, dtype={next(self.model.parameters()).dtype}")
 
+    def _apply_template(self, messages: list[dict[str, str]]) -> str:
+        """Apply chat template, returning the full prompt string."""
+        return self.tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+
+    def _tokenize_no_truncation(self, prompt: str) -> int:
+        """Return token count without truncation, for diagnostics."""
+        return len(self.tokenizer(prompt, truncation=False)["input_ids"])
+
     def generate_single(
         self,
         messages: list[dict[str, str]],
         max_new_tokens: int = 128,
     ) -> str:
-        """Generate a single response from chat messages."""
-        prompt = self.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
-        inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512).to(
-            self.device
-        )
+        """Generate a single response."""
+        prompt = self._apply_template(messages)
+        inputs = self.tokenizer(
+            prompt,
+            return_tensors="pt",
+            truncation=True,
+            max_length=MAX_INPUT_TOKENS,
+        ).to(self.device)
 
         with torch.no_grad():
             outputs = self.model.generate(
@@ -110,29 +119,20 @@ class InferenceEngine:
         max_new_tokens: int = 128,
         batch_size: int = 16,
     ) -> list[str]:
-        """Generate responses for a batch of chat message lists.
-
-        Left-pads inputs for batched generation. Processes in chunks of
-        batch_size to manage memory.
-        """
+        """Generate responses for a batch of chat message lists."""
         all_responses: list[str] = []
 
         for start in range(0, len(messages_list), batch_size):
             chunk = messages_list[start : start + batch_size]
 
-            # Build prompts
-            prompts = [
-                self.tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-                for msgs in chunk
-            ]
+            prompts = [self._apply_template(msgs) for msgs in chunk]
 
-            # Tokenize with left padding
             inputs = self.tokenizer(
                 prompts,
                 return_tensors="pt",
                 padding=True,
                 truncation=True,
-                max_length=512,
+                max_length=MAX_INPUT_TOKENS,
             ).to(self.device)
 
             with torch.no_grad():
@@ -144,7 +144,6 @@ class InferenceEngine:
                     eos_token_id=self.tokenizer.eos_token_id,
                 )
 
-            # Decode each output, stripping the prompt+padding prefix
             for output in outputs:
                 generated = output[inputs["input_ids"].shape[1] :]
                 text = self.tokenizer.decode(generated, skip_special_tokens=True).strip()
@@ -152,18 +151,22 @@ class InferenceEngine:
 
         return all_responses
 
-    def prompt_token_stats(
+    def check_prompt_fits(
         self,
         messages_list: list[list[dict[str, str]]],
-    ) -> dict[str, int]:
-        """Compute prompt token statistics for diagnostics."""
+    ) -> dict[str, Any]:
+        """Check that all prompts fit within MAX_INPUT_TOKENS.
+
+        Returns stats and a list of any truncated prompt IDs.
+        """
         lengths = []
-        for msgs in messages_list:
-            prompt = self.tokenizer.apply_chat_template(
-                msgs, tokenize=False, add_generation_prompt=True
-            )
-            tokens = self.tokenizer(prompt, truncation=True, max_length=512)
-            lengths.append(len(tokens["input_ids"]))
+        truncated = []
+        for i, msgs in enumerate(messages_list):
+            prompt = self._apply_template(msgs)
+            n_tokens = self._tokenize_no_truncation(prompt)
+            lengths.append(n_tokens)
+            if n_tokens > MAX_INPUT_TOKENS:
+                truncated.append(i)
 
         lengths.sort()
         n = len(lengths)
@@ -172,5 +175,27 @@ class InferenceEngine:
             "median": lengths[n // 2] if n else 0,
             "max": lengths[-1] if n else 0,
             "min": lengths[0] if n else 0,
-            "p95": lengths[int(n * 0.95)] if n else 0,
+            "truncated_count": len(truncated),
+            "truncated_indices": truncated[:20],  # first 20 for brevity
         }
+
+
+def check_output_diversity(
+    outputs: list[str], threshold: float = DUPLICATE_OUTPUT_ABORT_THRESHOLD
+) -> None:
+    """Abort if too many outputs are identical (sign of truncation or degenerate generation)."""
+    if len(outputs) < 10:
+        return
+    from collections import Counter
+
+    counts = Counter(outputs)
+    most_common_count = counts.most_common(1)[0][1]
+    duplicate_fraction = most_common_count / len(outputs)
+    if duplicate_fraction > threshold:
+        most_common_text = counts.most_common(1)[0][0][:100]
+        raise RuntimeError(
+            f"Output diversity check failed: {most_common_count}/{len(outputs)} "
+            f"({duplicate_fraction:.0%}) outputs are identical. "
+            f"Most common: {most_common_text!r}... "
+            f"This likely indicates prompt truncation or degenerate generation."
+        )
