@@ -74,10 +74,18 @@ def get_hardware_info() -> dict[str, Any]:
     except ImportError:
         pass
 
-    # Detect Colab environment
-    if "COLAB_RELEASE_TAG" in os.environ or "COLAB_GPU" in os.environ:
+    # Detect cloud runtime
+    from ml.core.runtime import detect_runtime
+
+    runtime = detect_runtime()
+    if runtime == "colab":
         info["runtime"] = "google_colab"
         info["torch_source"] = "colab_preinstalled"
+    elif runtime == "kaggle":
+        info["runtime"] = "kaggle"
+        info["torch_source"] = "kaggle_preinstalled"
+    else:
+        info["runtime"] = "local"
 
     return info
 
