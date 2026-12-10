@@ -61,7 +61,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "A", "SIM", "TCH", "RUF"]
 ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["TCH003", "B905", "RUF059"]
+"tests/**" = ["TCH001", "TCH003", "B905", "RUF059"]
 "services/**" = ["TCH001", "TCH003", "UP042"]
 "ml/**" = ["TCH001", "TCH003", "UP042", "B905"]
 
