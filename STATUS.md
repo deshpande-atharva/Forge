@@ -13,7 +13,8 @@ Last updated: 2026-12-09
 | A3 | Dataset — DVC + MinIO versioning | DEFERRED | | Pipeline saves Parquet locally; DVC remote not configured |
 | A4 | Eval harness + baselines (rule-based) | DONE | `uv run pytest tests/unit/test_evaluation.py` | 6 metrics, bootstrap 95% CI, per-category. 19 tests. |
 | A4 | Baseline — zero-shot SmolLM2-135M | BLOCKED | | CPU inference too slow (~60s/example). Needs Colab. |
-| A4 | Baseline — structured decoding | DEFERRED | | Needs outlines library integration |
+| A4 | Baseline — JSON-prompt | DONE | | Prompt-engineered JSON output (not real constrained decoding) |
+| A4 | Baseline — constrained decoding (outlines/xgrammar) | DEFERRED | | Requires grammar-guided generation integration |
 | A4 | BFCL subset | DEFERRED | | Not started |
 | A5 | LoRA SFT pipeline | DONE | `uv run pytest tests/unit/test_training.py` | TRL+PEFT, completion-only loss. 8 tests. |
 | A5 | 10-step smoke test | DONE | | train_loss=1.336, eval_loss=1.322 (43 min CPU) |

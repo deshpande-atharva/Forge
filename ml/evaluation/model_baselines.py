@@ -123,10 +123,10 @@ def _parse_tool_calls(text: str) -> tuple[list[ToolCall], str]:
     return [], "tool_call"
 
 
-def zero_shot_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
+def zero_shot_predict(example: TrainingExample) -> tuple[list[ToolCall], str, str]:
     """Zero-shot baseline: base model with no fine-tuning.
 
-    Uses the example's own tool_catalog (domain-specific, not the full combined catalog).
+    Returns (calls, response_type, raw_model_output).
     """
     system_prompt = format_tool_catalog(example.tool_catalog)
     messages = [
@@ -134,4 +134,5 @@ def zero_shot_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
         {"role": "user", "content": example.user_request},
     ]
     response = _generate_response(messages)
-    return _parse_tool_calls(response)
+    calls, resp_type = _parse_tool_calls(response)
+    return calls, resp_type, response

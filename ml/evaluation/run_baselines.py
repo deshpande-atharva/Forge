@@ -38,11 +38,20 @@ def _run_baseline(
     eval_examples: list[TrainingExample],
     log_interval: int = 100,
 ) -> list[EvalResult]:
-    """Run a baseline on all eval examples."""
+    """Run a baseline on all eval examples.
+
+    predict_fn returns either (calls, resp_type) for fast baselines
+    or (calls, resp_type, raw_output) for model baselines.
+    """
     results = []
     for i, ex in enumerate(eval_examples):
-        predicted_calls, response_type = predict_fn(ex)
-        result = evaluate_example(ex, predicted_calls, response_type)
+        output = predict_fn(ex)
+        if len(output) == 3:
+            predicted_calls, response_type, raw_output = output
+        else:
+            predicted_calls, response_type = output
+            raw_output = ""
+        result = evaluate_example(ex, predicted_calls, response_type, raw_model_output=raw_output)
         results.append(result)
         if log_interval and (i + 1) % log_interval == 0:
             print(f"    {i + 1}/{len(eval_examples)}...")
@@ -91,6 +100,11 @@ def _run_and_save(
         meta.metrics["split_name"] = split_name
         meta.metrics["split_count"] = len(split_examples)
         meta.metrics["split_hash"] = split_hash
+
+        # Raw per-example records for offline rescoring
+        from dataclasses import asdict
+
+        meta.extra["raw_records"] = [asdict(r) for r in results]
 
         task_success = next((m for m in aggregate if m.name == "task_success"), None)
         tool_acc = next((m for m in aggregate if m.name == "tool_selection_accuracy"), None)

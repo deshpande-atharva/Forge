@@ -27,7 +27,9 @@ class EvalResult:
     task_success: float = 0.0
     hallucinated_call: float = 0.0  # 1.0 if hallucinated
     clarification_correct: float = 0.0
-    # Raw data
+    # Raw data for offline rescoring
+    raw_model_output: str = ""  # the raw text the model produced
+    predicted_response_type: str = "tool_call"
     predicted_calls: list[dict[str, Any]] = field(default_factory=list)
     expected_calls: list[dict[str, Any]] = field(default_factory=list)
     execution_results: list[dict[str, Any]] = field(default_factory=list)
@@ -38,6 +40,7 @@ def evaluate_example(
     example: TrainingExample,
     predicted_calls: list[ToolCall],
     predicted_response_type: str = "tool_call",
+    raw_model_output: str = "",
 ) -> EvalResult:
     """Evaluate a single example against predictions.
 
@@ -48,6 +51,8 @@ def evaluate_example(
         example_id=example.id,
         category=example.category.value,
         domain=example.domain,
+        raw_model_output=raw_model_output,
+        predicted_response_type=predicted_response_type,
         predicted_calls=[c.model_dump() for c in predicted_calls],
         expected_calls=[c.model_dump() for c in example.expected_calls],
     )
@@ -70,13 +75,18 @@ def evaluate_example(
     if not expected:
         return result
 
-    # Schema validity: all predicted calls use valid tool names from the catalog
+    # Schema validity: the model must produce at least one tool call, and
+    # every call must use a tool name from the catalog. Producing no calls
+    # when one is expected is invalid (not vacuously true).
     catalog_tools = {t["name"] for t in example.tool_catalog}
-    all_valid = all(c.tool_name in catalog_tools for c in predicted_calls)
-    result.schema_valid = 1.0 if all_valid else 0.0
-
-    # Hallucinated call: any call to a tool not in catalog
-    result.hallucinated_call = 0.0 if all_valid else 1.0
+    if not predicted_calls:
+        # No calls produced when tool_call was expected
+        result.schema_valid = 0.0
+        result.hallucinated_call = 0.0
+    else:
+        all_in_catalog = all(c.tool_name in catalog_tools for c in predicted_calls)
+        result.schema_valid = 1.0 if all_in_catalog else 0.0
+        result.hallucinated_call = 0.0 if all_in_catalog else 1.0
 
     # Tool selection accuracy: correct tool names in correct order
     expected_names = [c.tool_name for c in expected]
@@ -103,7 +113,7 @@ def evaluate_example(
         result.argument_exact_match = 0.0
 
     # Task success: execute and check all calls succeeded
-    if predicted_calls and all_valid:
+    if predicted_calls and result.schema_valid == 1.0:
         try:
             exec_results, _diffs = execute_sequence(example.domain, predicted_calls)
             result.execution_results = [r.model_dump() for r in exec_results]

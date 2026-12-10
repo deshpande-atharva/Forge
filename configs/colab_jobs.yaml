@@ -23,18 +23,18 @@ jobs:
     split: "v2_test"
     description: "Qwen2.5-0.5B zero-shot on v2_test (160 examples)"
 
-  # ── a2. Structured decoding baselines (primary) ──────────
-  - id: "structured_qwen_test"
-    type: "structured_decoding"
+  # ── a2. JSON-prompt baselines (primary) ──────────
+  - id: "json_prompt_qwen_test"
+    type: "json_prompt"
     model: "primary"
     split: "test"
-    description: "Qwen2.5-0.5B with JSON-constrained decoding on test"
+    description: "Qwen2.5-0.5B with JSON-prompt engineering on test"
 
-  - id: "structured_qwen_v2_test"
-    type: "structured_decoding"
+  - id: "json_prompt_qwen_v2_test"
+    type: "json_prompt"
     model: "primary"
     split: "v2_test"
-    description: "Qwen2.5-0.5B with JSON-constrained decoding on v2_test"
+    description: "Qwen2.5-0.5B with JSON-prompt engineering on v2_test"
 
   # ── b. Optuna sweep (primary) ────────────────────────────
   - id: "optuna_sweep_qwen"

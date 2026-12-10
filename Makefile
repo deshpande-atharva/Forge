@@ -50,6 +50,9 @@ import-run: ## Import Colab results from a zip file (usage: make import-run ZIP=
 	@ls -la results/*.json | wc -l
 	@echo "files in results/"
 
+rescore: ## Recompute all metrics from saved raw records
+	$(PYTHON) -m ml.evaluation.rescore
+
 baselines: ## Run fast baselines on deduped eval splits
 	$(PYTHON) -m ml.evaluation.run_baselines
 

@@ -80,8 +80,17 @@ validated with the rule-based baseline. PENDING results will be filled from Cola
 - The rule-based baseline's v2 task success (17.5%) is higher than v1 (10.65%), likely
   because v2 tools have more distinctive names (create_incident vs generic list/get).
 
+## Methodology Notes
+
+- **Sweep selection criterion**: Optuna selects the best config by validation eval loss
+  (not task success), to avoid overfitting to the eval set structure.
+- **JSON-prompt baseline**: uses prompt engineering to request JSON output format. This is
+  NOT true constrained/structured decoding (grammar-guided via outlines or xgrammar).
+  Real constrained decoding is DEFERRED — it requires outlines integration with the
+  model's vocabulary, which is a separate piece of work.
+
 ## Next Steps
 
 1. Run Optuna sweep on Colab T4 with Qwen2.5-0.5B-Instruct for final results
 2. Fill in the PENDING cells from Colab training runs
-3. Add structured decoding baseline (outlines library)
+3. DEFERRED: Real constrained decoding baseline (outlines or xgrammar, schema-constrained)

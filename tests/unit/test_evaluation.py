@@ -140,6 +140,87 @@ class TestMetrics:
         assert result.task_success == 1.0
         assert result.clarification_correct == 1.0
 
+    def test_empty_output_when_call_expected_is_invalid(self) -> None:
+        """Producing no calls when a tool call is expected = schema_valid=0."""
+        example = TrainingExample(
+            id="test-empty",
+            category=ExampleCategory.SINGLE_TOOL,
+            domain="incident_v1",
+            user_request="Get ticket TKT-0001",
+            tool_catalog=incident_v1_tools(),
+            expected_calls=[ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
+        )
+        # Model produces nothing
+        result = evaluate_example(example, [], "tool_call")
+        assert result.schema_valid == 0.0
+        assert result.tool_selection_correct == 0.0
+        assert result.task_success == 0.0
+
+    def test_prose_only_output_is_invalid(self) -> None:
+        """Model outputs prose with no tool calls = schema_valid=0."""
+        example = TrainingExample(
+            id="test-prose",
+            category=ExampleCategory.SINGLE_TOOL,
+            domain="incident_v1",
+            user_request="Resolve ticket TKT-0001",
+            tool_catalog=incident_v1_tools(),
+            expected_calls=[ToolCall(tool_name="resolve_ticket", arguments={"ticket_id": "TKT-0001"})],
+        )
+        result = evaluate_example(example, [], "tool_call", raw_model_output="I would resolve the ticket")
+        assert result.schema_valid == 0.0
+
+    def test_unknown_tool_is_invalid(self) -> None:
+        """Call to a tool not in catalog = schema_valid=0, hallucinated=1."""
+        example = TrainingExample(
+            id="test-unknown",
+            category=ExampleCategory.SINGLE_TOOL,
+            domain="incident_v1",
+            user_request="Get ticket TKT-0001",
+            tool_catalog=incident_v1_tools(),
+            expected_calls=[ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
+        )
+        result = evaluate_example(
+            example,
+            [ToolCall(tool_name="nonexistent_tool", arguments={})],
+            "tool_call",
+        )
+        assert result.schema_valid == 0.0
+        assert result.hallucinated_call == 1.0
+
+    def test_valid_call_is_valid(self) -> None:
+        """Correct tool from catalog = schema_valid=1."""
+        example = TrainingExample(
+            id="test-valid",
+            category=ExampleCategory.SINGLE_TOOL,
+            domain="incident_v1",
+            user_request="Get ticket TKT-0001",
+            tool_catalog=incident_v1_tools(),
+            expected_calls=[ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
+        )
+        result = evaluate_example(
+            example,
+            [ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
+            "tool_call",
+        )
+        assert result.schema_valid == 1.0
+        assert result.hallucinated_call == 0.0
+        assert result.tool_selection_correct == 1.0
+
+    def test_malformed_json_produces_empty_calls(self) -> None:
+        """When parser can't extract calls, evaluate_example gets empty list."""
+        example = TrainingExample(
+            id="test-malformed",
+            category=ExampleCategory.SINGLE_TOOL,
+            domain="incident_v1",
+            user_request="Get ticket TKT-0001",
+            tool_catalog=incident_v1_tools(),
+            expected_calls=[ToolCall(tool_name="get_ticket", arguments={"ticket_id": "TKT-0001"})],
+        )
+        # Simulate parser returning empty (malformed JSON couldn't be parsed)
+        result = evaluate_example(example, [], "tool_call", raw_model_output='{"tool": broken}')
+        assert result.schema_valid == 0.0
+        assert result.task_success == 0.0
+
     def test_compute_metrics_aggregate(self) -> None:
         results = [
             EvalResult(

@@ -1,8 +1,9 @@
-"""Structured-decoding baseline using constrained JSON generation.
+"""JSON-prompt baseline: prompt-engineering for JSON tool-call output.
 
-Forces the model to output valid JSON matching the tool-call schema,
-using outlines or manual logit masking. Falls back to regex-constrained
-generation if outlines is not available.
+Uses a tighter system prompt that explicitly demands JSON format and
+lists available tools with their parameter names. This is NOT true
+constrained/structured decoding (which uses grammar-guided generation
+via outlines or xgrammar). Real constrained decoding is DEFERRED.
 """
 
 from __future__ import annotations
@@ -62,11 +63,11 @@ def _build_constrained_prompt(example: TrainingExample) -> str:
     return system
 
 
-def structured_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
-    """Structured-decoding baseline: constrained JSON output.
+def json_prompt_predict(example: TrainingExample) -> tuple[list[ToolCall], str, str]:
+    """JSON-prompt baseline: prompt-constrained JSON output.
 
     Uses a tighter prompt that demands JSON format, then parses the output.
-    On GPU with outlines, this would use grammar-constrained generation.
+    Returns (calls, response_type, raw_model_output).
     Without outlines, we rely on the prompt constraint + parsing.
     """
     import torch
@@ -95,6 +96,12 @@ def structured_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
     text = tokenizer.decode(generated, skip_special_tokens=True).strip()
 
     # Parse JSON from output
+    calls, resp_type = _parse_response(text)
+    return calls, resp_type, text
+
+
+def _parse_response(text: str) -> tuple[list[ToolCall], str]:
+    """Parse tool calls from model output text."""
     json_match = re.search(r"\{.*\}", text, re.DOTALL)
     array_match = re.search(r"\[.*\]", text, re.DOTALL)
 
@@ -131,7 +138,6 @@ def structured_predict(example: TrainingExample) -> tuple[list[ToolCall], str]:
         except json.JSONDecodeError:
             pass
 
-    # Failed to parse
     lower = text.lower()
     if any(w in lower for w in ["cannot", "can't", "unable"]):
         return [], "refusal"

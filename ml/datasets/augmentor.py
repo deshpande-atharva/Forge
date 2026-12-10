@@ -886,41 +886,77 @@ def generate_augmented_dataset(
             phrase = v2_rng.choice(CREATE_INCIDENT_PHRASES).format(
                 priority=priority, title=title, team=team
             )
-            calls = [ToolCall(tool_name="create_incident", arguments={
-                "title": title, "priority": priority, "team": team,
-            })]
+            calls = [
+                ToolCall(
+                    tool_name="create_incident",
+                    arguments={
+                        "title": title,
+                        "priority": priority,
+                        "team": team,
+                    },
+                )
+            ]
             cat = ExampleCategory.SCHEMA_EVOLUTION
         elif ve_choice == 1:
             # V1 language → v2 tool (hard negative trap)
             phrase = f"Create a {sev} ticket for '{title}'"
-            calls = [ToolCall(tool_name="create_incident", arguments={
-                "title": title, "priority": priority, "team": team,
-            })]
+            calls = [
+                ToolCall(
+                    tool_name="create_incident",
+                    arguments={
+                        "title": title,
+                        "priority": priority,
+                        "team": team,
+                    },
+                )
+            ]
             cat = ExampleCategory.HARD_NEGATIVE
         elif ve_choice == 2:
             # V1 language "add comment" → v2 add_timeline_entry
             phrase = f"Add a comment to {iid}: '{body}' by {person}"
-            calls = [ToolCall(tool_name="add_timeline_entry", arguments={
-                "incident_id": iid, "author": person, "message": body,
-            })]
+            calls = [
+                ToolCall(
+                    tool_name="add_timeline_entry",
+                    arguments={
+                        "incident_id": iid,
+                        "author": person,
+                        "message": body,
+                    },
+                )
+            ]
             cat = ExampleCategory.HARD_NEGATIVE
         elif ve_choice == 3:
             # V1 "resolve ticket" → v2 resolve_incident
             phrase = f"Resolve ticket {iid}"
-            calls = [ToolCall(tool_name="resolve_incident", arguments={
-                "incident_id": iid,
-            })]
+            calls = [
+                ToolCall(
+                    tool_name="resolve_incident",
+                    arguments={
+                        "incident_id": iid,
+                    },
+                )
+            ]
             cat = ExampleCategory.HARD_NEGATIVE
         elif ve_choice == 4:
             # Multi-step: create incident then add timeline
             phrase = f"Create a {priority} incident titled '{title}' for {team}, then add a note '{body}' by {person}"
             calls = [
-                ToolCall(tool_name="create_incident", arguments={
-                    "title": title, "priority": priority, "team": team,
-                }),
-                ToolCall(tool_name="add_timeline_entry", arguments={
-                    "incident_id": "{prev.id}", "author": person, "message": body,
-                }),
+                ToolCall(
+                    tool_name="create_incident",
+                    arguments={
+                        "title": title,
+                        "priority": priority,
+                        "team": team,
+                    },
+                ),
+                ToolCall(
+                    tool_name="add_timeline_entry",
+                    arguments={
+                        "incident_id": "{prev.id}",
+                        "author": person,
+                        "message": body,
+                    },
+                ),
             ]
             cat = ExampleCategory.SEQUENTIAL_MULTI
         elif ve_choice == 5:
@@ -928,12 +964,19 @@ def generate_augmented_dataset(
             target_team = v2_rng.choice([t for t in TEAMS if t != team])
             phrase = f"Escalate {iid} to {target_team} and then resolve it"
             calls = [
-                ToolCall(tool_name="escalate_incident", arguments={
-                    "incident_id": iid, "target_team": target_team,
-                }),
-                ToolCall(tool_name="resolve_incident", arguments={
-                    "incident_id": iid,
-                }),
+                ToolCall(
+                    tool_name="escalate_incident",
+                    arguments={
+                        "incident_id": iid,
+                        "target_team": target_team,
+                    },
+                ),
+                ToolCall(
+                    tool_name="resolve_incident",
+                    arguments={
+                        "incident_id": iid,
+                    },
+                ),
             ]
             cat = ExampleCategory.SEQUENTIAL_MULTI
         elif ve_choice == 6:
@@ -963,9 +1006,15 @@ def generate_augmented_dataset(
             # Escalate (new v2 operation, no v1 equivalent)
             target_team = v2_rng.choice([t for t in TEAMS if t != team])
             phrase = v2_rng.choice(ESCALATE_PHRASES).format(id=iid, team=target_team)
-            calls = [ToolCall(tool_name="escalate_incident", arguments={
-                "incident_id": iid, "target_team": target_team,
-            })]
+            calls = [
+                ToolCall(
+                    tool_name="escalate_incident",
+                    arguments={
+                        "incident_id": iid,
+                        "target_team": target_team,
+                    },
+                )
+            ]
             cat = ExampleCategory.SCHEMA_EVOLUTION
         else:
             # Resolve + postmortem multi-step
