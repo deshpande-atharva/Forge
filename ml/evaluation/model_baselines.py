@@ -122,7 +122,7 @@ def zero_shot_predict_batch(
 
     responses = engine.generate_batch(messages_list, batch_size=batch_size)
 
-    # Post-flight: check output diversity
+    # Post-flight: check output diversity (raises on truncation patterns)
     check_output_diversity(responses)
 
     results = []

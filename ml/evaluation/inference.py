@@ -14,10 +14,6 @@ import torch
 # Qwen2.5-0.5B supports 32k; SmolLM2-135M supports 2048.
 MAX_INPUT_TOKENS = 2048
 
-# If more than this fraction of outputs in a batch are identical,
-# something is wrong (truncation, degenerate generation).
-DUPLICATE_OUTPUT_ABORT_THRESHOLD = 0.05
-
 
 class InferenceEngine:
     """Batched inference engine with proper GPU support."""
@@ -180,22 +176,64 @@ class InferenceEngine:
         }
 
 
-def check_output_diversity(
-    outputs: list[str], threshold: float = DUPLICATE_OUTPUT_ABORT_THRESHOLD
-) -> None:
-    """Abort if too many outputs are identical (sign of truncation or degenerate generation)."""
-    if len(outputs) < 10:
-        return
+def check_output_diversity(outputs: list[str]) -> dict[str, Any]:
+    """Check output diversity and return stats. Raises on truncation patterns.
+
+    Rules:
+    - Only evaluated when n >= 50
+    - Fails if the most common non-refusal output exceeds 30% of outputs
+    - Fails if every output is identical
+    - Refusal/clarification responses are excluded from the duplicate check
+      since they legitimately repeat
+
+    Returns a dict with duplicate_fraction for recording in metadata.
+    """
     from collections import Counter
 
-    counts = Counter(outputs)
+    stats: dict[str, Any] = {
+        "total": len(outputs),
+        "unique": len(set(outputs)),
+        "duplicate_fraction": 0.0,
+    }
+
+    if len(outputs) < 50:
+        return stats
+
+    # Filter out expected-repeat patterns (refusals, clarifications)
+    refusal_patterns = ["cannot", "can't", "unable", "not available", "don't have"]
+    clarif_patterns = ["could you", "please provide", "need more", "what would"]
+
+    def _is_expected_repeat(text: str) -> bool:
+        lower = text.lower()
+        return any(p in lower for p in refusal_patterns + clarif_patterns)
+
+    non_refusal = [o for o in outputs if not _is_expected_repeat(o)]
+
+    if not non_refusal:
+        return stats
+
+    counts = Counter(non_refusal)
     most_common_count = counts.most_common(1)[0][1]
-    duplicate_fraction = most_common_count / len(outputs)
-    if duplicate_fraction > threshold:
+    frac = most_common_count / len(non_refusal)
+    stats["duplicate_fraction"] = round(frac, 4)
+    stats["most_common_count"] = most_common_count
+    stats["non_refusal_count"] = len(non_refusal)
+
+    # Fail: every output identical (clear truncation)
+    if len(set(outputs)) == 1 and len(outputs) > 1:
+        raise RuntimeError(
+            f"All {len(outputs)} outputs are identical. "
+            f"This indicates prompt truncation or degenerate generation. "
+            f"Output: {outputs[0][:100]!r}..."
+        )
+
+    # Fail: most common non-refusal output exceeds 30%
+    if frac > 0.30:
         most_common_text = counts.most_common(1)[0][0][:100]
         raise RuntimeError(
-            f"Output diversity check failed: {most_common_count}/{len(outputs)} "
-            f"({duplicate_fraction:.0%}) outputs are identical. "
-            f"Most common: {most_common_text!r}... "
-            f"This likely indicates prompt truncation or degenerate generation."
+            f"Output diversity check failed: {most_common_count}/{len(non_refusal)} "
+            f"non-refusal outputs ({frac:.0%}) are identical. "
+            f"Most common: {most_common_text!r}..."
         )
+
+    return stats

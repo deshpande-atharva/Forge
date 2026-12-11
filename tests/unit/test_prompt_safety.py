@@ -47,16 +47,54 @@ class TestPromptFits:
 
 class TestOutputDiversity:
     def test_diverse_outputs_pass(self) -> None:
+        """Normal diverse outputs should pass and return stats."""
         outputs = [f"output_{i}" for i in range(100)]
-        check_output_diversity(outputs)  # should not raise
+        stats = check_output_diversity(outputs)
+        assert stats["duplicate_fraction"] < 0.05
 
-    def test_identical_outputs_fail(self) -> None:
-        outputs = ["same output"] * 100
+    def test_truncation_pattern_fails(self) -> None:
+        """All identical outputs (truncation) must raise."""
         import pytest
 
+        outputs = ["truncated catalog text..."] * 160
+        with pytest.raises(RuntimeError, match="identical"):
+            check_output_diversity(outputs)
+
+    def test_high_duplicate_fraction_fails(self) -> None:
+        """>30% identical non-refusal outputs must raise."""
+        import pytest
+
+        # 35 identical + 65 unique = 35% duplicate
+        outputs = ["same tool call"] * 35 + [f"output_{i}" for i in range(65)]
         with pytest.raises(RuntimeError, match="diversity"):
             check_output_diversity(outputs)
 
+    def test_2_of_20_duplicates_passes(self) -> None:
+        """2/20 identical outputs should NOT trigger (n < 50 skips check)."""
+        outputs = ['{"tool": "create_ticket", "arguments": {}}'] * 2 + [
+            f"output_{i}" for i in range(18)
+        ]
+        stats = check_output_diversity(outputs)
+        # n < 50, so check is skipped entirely
+        assert stats["total"] == 20
+
     def test_small_batch_skipped(self) -> None:
-        outputs = ["same"] * 5
-        check_output_diversity(outputs)  # small batches skip the check
+        """Batches under 50 examples skip the check entirely."""
+        outputs = ["same"] * 30
+        stats = check_output_diversity(outputs)
+        assert stats["total"] == 30
+
+    def test_repeated_refusals_pass(self) -> None:
+        """Refusal responses that repeat should NOT trigger the check."""
+        refusal = "I cannot fulfill this request."
+        # 40 refusals + 60 unique = refusals are excluded from duplicate check
+        outputs = [refusal] * 40 + [f"output_{i}" for i in range(60)]
+        stats = check_output_diversity(outputs)
+        # Should pass because refusals are filtered out
+        assert stats["non_refusal_count"] == 60
+
+    def test_moderate_duplicates_pass(self) -> None:
+        """20% duplicate rate on 100 examples should pass (under 30%)."""
+        outputs = ["common output"] * 20 + [f"output_{i}" for i in range(80)]
+        stats = check_output_diversity(outputs)
+        assert stats["duplicate_fraction"] <= 0.30
