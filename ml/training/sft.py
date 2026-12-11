@@ -87,12 +87,15 @@ def train_lora(
     max_steps: int | None = None,
     train_data: list[Any] | None = None,
     eval_data: list[Any] | None = None,
+    adapter_path: str | None = None,
 ) -> dict[str, Any]:
     """Run LoRA SFT training.
 
     If train_data/eval_data are provided (as lists of TrainingExample),
-    they override the default augmented dataset. Otherwise uses the full
-    augmented dataset.
+    they override the default augmented dataset.
+
+    If adapter_path is provided, continues training from that adapter
+    (recovery scenario). Otherwise creates a fresh LoRA adapter.
 
     Returns a dict with training results and metrics.
     """
@@ -104,9 +107,18 @@ def train_lora(
     # Load model
     model, tokenizer = load_model_and_tokenizer(config)
 
-    # Apply LoRA
-    lora_config = create_lora_config(config)
-    model = get_peft_model(model, lora_config)
+    # Apply LoRA — either fresh or continued from existing adapter
+    if adapter_path:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter_path, is_trainable=True)
+        starting_point = adapter_path
+        print(f"Continuing training from adapter: {adapter_path}")
+    else:
+        lora_config = create_lora_config(config)
+        model = get_peft_model(model, lora_config)
+        starting_point = "base_model"
+        print("Training fresh LoRA adapter from base model")
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
     print(f"Trainable parameters: {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
@@ -191,6 +203,7 @@ def train_lora(
         "eval_size": len(eval_examples),
         "dataset_hash": dataset_hash,
         "adapter_dir": str(adapter_dir),
+        "starting_point": starting_point,
         "model_name": config.model.name,
     }
 
