@@ -1,6 +1,9 @@
-# Colab Job Queue — priority order
-# The runner skips jobs whose results JSON already exists in Drive.
-# Each job writes results/<job_id>.json
+# Colab / Kaggle Job Queue — priority order
+# The runner skips jobs whose results JSON already exists.
+#
+# Training steps are computed from epochs:
+#   steps = ceil(epochs * dataset_size / effective_batch)
+#   effective_batch = batch_size * gradient_accumulation_steps
 #
 # Primary model: Qwen2.5-0.5B-Instruct (all jobs)
 # Secondary model: SmolLM2-135M-Instruct (zero-shot comparison only)
@@ -9,91 +12,82 @@ models:
   primary: "Qwen/Qwen2.5-0.5B-Instruct"
   secondary: "HuggingFaceTB/SmolLM2-135M-Instruct"
 
+training_defaults:
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  epochs: 1
+
+sweep:
+  subsample_size: 1000  # sweep trials train on this many examples
+  n_trials: 3
+
 jobs:
-  # ── a. Zero-shot baselines (primary) ──────────────────────
+  # ── a. Zero-shot baselines ────────────────────────────────
   - id: "zero_shot_qwen_test"
     type: "zero_shot"
     model: "primary"
     split: "test"
-    description: "Qwen2.5-0.5B zero-shot on test (756 examples)"
 
   - id: "zero_shot_qwen_v2_test"
     type: "zero_shot"
     model: "primary"
     split: "v2_test"
-    description: "Qwen2.5-0.5B zero-shot on v2_test (160 examples)"
 
-  # ── a2. JSON-prompt baselines (primary) ──────────
+  # ── a2. JSON-prompt baselines ─────────────────────────────
   - id: "json_prompt_qwen_test"
     type: "json_prompt"
     model: "primary"
     split: "test"
-    description: "Qwen2.5-0.5B with JSON-prompt engineering on test"
 
   - id: "json_prompt_qwen_v2_test"
     type: "json_prompt"
     model: "primary"
     split: "v2_test"
-    description: "Qwen2.5-0.5B with JSON-prompt engineering on v2_test"
 
-  # ── b. Optuna sweep (primary) ────────────────────────────
+  # ── b. Optuna sweep (1 epoch on 1000-example subsample) ──
   - id: "optuna_sweep_qwen"
     type: "optuna_sweep"
     model: "primary"
-    n_trials: 3
-    max_steps: 50
-    description: "Optuna sweep: rank, alpha, LR (3 configs, select on val loss)"
 
-  # ── c. Full eval of best v1 adapter (primary) ────────────
+  # ── b2. Retrain winner on full v1 (1 epoch) ──────────────
+  - id: "sft_best_v1_full"
+    type: "retrain_best"
+    model: "primary"
+
+  # ── c. Eval best v1 adapter ──────────────────────────────
   - id: "sft_best_v1_test"
     type: "eval_adapter"
     model: "primary"
-    adapter: "best_from_sweep"
     split: "test"
-    description: "Best v1 adapter on test set (756 examples)"
 
-  # ── d. v1 adapter on v2 (the drop) ──────────────────────
   - id: "sft_best_v1_on_v2"
     type: "eval_adapter"
     model: "primary"
-    adapter: "best_from_sweep"
     split: "v2_test"
-    description: "Best v1 adapter on v2_test (measure drop, 160 examples)"
 
-  # ── e. Recovery strategies (primary) ─────────────────────
+  # ── d. Recovery strategies (1 epoch each) ────────────────
   - id: "recovery_v2_only"
     type: "train_and_eval"
     model: "primary"
     dataset: "v2_only"
-    eval_splits: ["test", "v2_test"]
-    max_steps: 50
-    description: "Recovery: trained on v2-only data"
 
   - id: "recovery_v2_replay"
     type: "train_and_eval"
     model: "primary"
     dataset: "v2_replay"
-    eval_splits: ["test", "v2_test"]
-    max_steps: 50
-    description: "Recovery: trained on v2 + v1 replay buffer"
 
   - id: "recovery_full_retrain"
     type: "train_and_eval"
     model: "primary"
     dataset: "full_retrain"
-    eval_splits: ["test", "v2_test"]
-    max_steps: 100
-    description: "Recovery: full retrain on v1+v2 combined"
 
-  # ── Secondary model (SmolLM2-135M) ──────────────────────
+  # ── Secondary model zero-shot ────────────────────────────
   - id: "zero_shot_smol_test"
     type: "zero_shot"
     model: "secondary"
     split: "test"
-    description: "SmolLM2-135M zero-shot on test"
 
   - id: "zero_shot_smol_v2_test"
     type: "zero_shot"
     model: "secondary"
     split: "v2_test"
-    description: "SmolLM2-135M zero-shot on v2_test"
